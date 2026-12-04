@@ -1,0 +1,213 @@
+/* Cuidô — generated from tokens.json */
+:root, [data-theme="light"] {
+  --primary: #fb5306; /* laranja-primario. A ação principal da tela (Adicionar Medicamento, Diário no cabeçalho, tile de tratamento selecionado). Uma por tela. Texto branco sobre ela fica em 3,3:1: só passa como texto grande (≥ 18,66px negrito). */
+  --on-primary: #ffffff; /* Texto e ícone sobre `primary`. 3,3:1 — usar só em rótulos ≥ 18,66px negrito ou aceitar a ressalva da marca. */
+  --brand-blue: #0085f7; /* azul-primario. A moldura: cabeçalho em onda, dia atual na régua de datas, contorno do tile de tratamento não selecionado. */
+  --brand-blue-light: #5caae6; /* Início do degradê linear do cabeçalho (`brand-blue-light` → `brand-blue`). Só em superfície, nunca em texto. */
+  --on-brand-blue: #ffffff; /* Texto sobre `brand-blue`: 3,7:1. Passa em títulos de 24px+; o nome da tela (20px) e a linha de apoio (14px) ficam abaixo do AA — ressalva da marca. */
+  --brand-green: #01574f; /* verde-primario. Superfície do cartão de Jornada, aba selecionada, botão dentro de cartões pastel. */
+  --brand-purple: #77157c; /* roxo-primario. Acento de tudo que é da criança: aba "Para o João", contorno da aba lilás. */
+  --block-blue: #a0daff; /* azul-secundario. Cartão de conteúdo de Tratamento; círculo do dia de hoje na régua de datas. */
+  --block-peach: #f2aa89; /* laranja-secundario. Acento de ilustração; para cartões com texto use `tint-peach` (ink em block-peach fica em 4,4:1). */
+  --block-lime: #dcee76; /* verde-secundario (lima). Feito e ativo: item ativo da navegação, check concluído, cartão de Atividades, texto sobre `brand-green` (6,7:1). */
+  --block-lilac: #fbc2fe; /* roxo-secundario. Cartão de conteúdo de Bem-estar. */
+  --block-lime-soft: #eef7bb; /* Lima a ~50% sobre branco. Fundo dos chips do Diário e do chip de horário de compromissos. */
+  --tint-blue: #d7ecff; /* azul-contraste. Fundo claro de leitura na família azul. */
+  --tint-peach: #ffe3d7; /* laranja-contraste. Cartão de alerta e cartão de conteúdo de Reflexões. */
+  --tint-lime: #f9ffd6; /* verde-contraste. Fundo do menu suspenso. */
+  --tint-lilac: #fddfff; /* roxo-contraste. Aba não selecionada e chip de horário de medicação. */
+  --canvas: #ffffff; /* Fundo padrão das telas. */
+  --surface-warm: #fffef9; /* Papel creme dos cartões de lembrete, linhas de lista e da navegação inferior (a 89% com blur). */
+  --hairline: #eaece7; /* Borda de 1px dos cartões: #183431 a 9% já composto sobre `surface-warm`. */
+  --outline-soft: #cad0cb; /* Borda de 0,5px das linhas de Medicamentos ativos. */
+  --date-chip: #58b0fb; /* `block-blue` a 52% sobre o azul do cabeçalho: dias que não são hoje. Número branco fica em 2,3:1 — ressalva. */
+  --neutral-muted: #87938f; /* Neutra do DS (cinza-esverdeado). Itens inativos. */
+  --neutral-strong: #444444; /* Neutra do DS. Fundo de trabalho das pranchas no Figma. */
+  --neutral-ink: #141414; /* Neutra do DS. Quase-preto dos mascotes e ilustrações. */
+  --ink: #01574f; /* Texto da marca: títulos de seção, nomes de medicamento, texto em cartões claros. 8,5:1 em `canvas`, 6,5:1 em `block-lime`. */
+  --ink-body: #1e1e1e; /* Parágrafos longos em DM Sans sobre `canvas` e `surface-warm` (16:1). */
+  --ink-soft: #4e4e4e; /* Placeholder e valores dentro de campos, corpo do cartão de alerta. 8,6:1 em `canvas`. */
+  --ink-muted: #87938f; /* Rótulos inativos da navegação sobre `surface-warm`: 3,2:1 — abaixo do AA a 10px, ressalva. */
+  --ink-purple: #77157c; /* Texto sobre `tint-lilac` e `block-lilac` (horário de medicação, aba Para o João). */
+  --ink-orange: #e83e00; /* Título do cartão de alerta sobre `tint-peach`: 3,4:1 — ressalva; `#B83200` daria 4,9:1. */
+  --inverse-ink: #ffffff; /* Texto sobre `brand-green` (8,5:1) e `brand-blue`. */
+  --semantic-success: #dcee76; /* Check concluído e passos vencidos da Jornada — lima, nunca verde-semáforo. */
+  --semantic-danger: #ff384a; /* Variável cor-botao/vermelho do arquivo. Só ações destrutivas confirmadas; não aparece nas telas finais. */
+  --overlay-scrim: rgba(20,20,20,0.6); /* Atrás de diálogos e seletores de data/hora. */
+  --shadow-card: 0 10px 28px rgba(24,52,49,0.06); /* Nível 1: cartões de lembrete, chips do Diário, botão do cabeçalho (com borda `hairline`). */
+  --shadow-nav: 0 -8px 30px rgba(24,52,49,0.07); /* Nível 2: navegação inferior fixa (com blur de 36px). */
+  --shadow-overlay: 0 1px 12px rgba(0,0,0,0.17); /* Nível 3: menu suspenso e seletores. */
+  --focus-ring: 0 0 0 2px #ffffff, 0 0 0 4px #1e1e1e; /* Foco de teclado: anel branco + anel quase-preto, ≥ 3:1 em canvas, creme, azul e verde. */
+}
+:root {
+  --space-hair: 1px; /* Bordas. */
+  --space-xxs: 2px; /* Gap entre ícone e rótulo na navegação. */
+  --space-xs: 4px; /* Padding da barra de navegação. */
+  --space-sm: 8px; /* Gap entre cartões em carrossel e entre chips. */
+  --space-md: 12px; /* Padding interno do cartão de lembrete e dos campos. */
+  --space-lg: 16px; /* Margem lateral da tela, padding de cartões, espaço entre seções. */
+  --space-xl: 24px; /* Padding vertical do cabeçalho; padding horizontal de botões. */
+  --space-xxl: 32px; /* Respiro de blocos de formulário. */
+  --space-header: 36px; /* Padding lateral do cabeçalho da Home. */
+  --radius-xs: 4px; /* Camadas internas de estado. */
+  --radius-sm: 8px; /* Tiles e miniaturas. */
+  --radius-md: 16px; /* Chip de horário, campos de data/hora, menu suspenso. */
+  --radius-lg: 20px; /* Cartão de lembrete, chips do Diário, abas, tiles de tratamento. */
+  --radius-xl: 26px; /* Cartões de conteúdo, alerta e Jornada. */
+  --radius-pill: 999px; /* Botões, campos de busca, linhas de lista, item ativo da navegação. */
+  --radius-full: 9999px; /* Botões circulares, chips de data. */
+  --font-display: Nunito, "SF Pro Rounded", system-ui, sans-serif;
+  --font-sans: "DM Sans", "SF Pro Text", system-ui, sans-serif;
+  --text-display-hero: 700 28px/1.2 var(--font-display); /* Saudação da Home. */
+  --text-headline-h1: 700 24px/1.25 var(--font-display); /* Título do cabeçalho. */
+  --text-headline-h2: 600 20px/1.3 var(--font-display); /* Títulos de seção. */
+  --text-headline-h3: 600 18px/1.3 var(--font-display); /* Subtítulos, título do cartão de alerta. */
+  --text-screen-title: 900 20px/1.3 var(--font-display); /* Nome da tela na barra do cabeçalho (observado nas telas). */
+  --text-header-lead: 400 14px/1.15 var(--font-display); /* Linha de apoio branca sob o título do cabeçalho. */
+  --text-card-title: 700 16px/1.26 var(--font-display); /* Nome do conteúdo em cartões pastel. */
+  --text-tab: 800 18px/1.2 var(--font-display); /* Abas Para mim / Para o João. */
+  --text-body: 400 16px/1.5 var(--font-sans); /* Texto padrão. */
+  --text-body-strong: 500 16px/1.5 var(--font-sans); /* Destaques no corpo. */
+  --text-item-title: 700 15px/1.5 var(--font-sans); /* Nome e dose do medicamento, título de lembrete. */
+  --text-chip: 600 15px/1.2 var(--font-sans); /* Chips do Diário. */
+  --text-button: 600 16px/1.25 var(--font-sans); /* Botões de ação. */
+  --text-button-sm: 700 12px/1.5 var(--font-sans); /* Botões compactos. */
+  --text-caption: 400 14px/1.3 var(--font-sans); /* Legendas, rótulos, links ver todos. */
+  --text-caption-sm: 400 12px/1.3 var(--font-sans); /* Subtítulos de seção. */
+  --text-time-chip: 700 12px/1.5 var(--font-sans); /* Horário dentro do chip. */
+  --text-eyebrow: 700 12px/1.1 var(--font-sans); /* Categoria em caixa-alta. */
+  --text-nav-label: 600 10px/1.5 var(--font-sans); /* Rótulos da navegação inferior. */
+}
+.display-hero {
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: 0px;
+}
+.headline-h1 {
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: 0px;
+}
+.headline-h2 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: 0px;
+}
+.headline-h3 {
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: 0px;
+}
+.screen-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 1.3;
+  font-weight: 900;
+  letter-spacing: 0px;
+}
+.header-lead {
+  font-family: var(--font-display);
+  font-size: 14px;
+  line-height: 1.15;
+  font-weight: 400;
+  letter-spacing: 0px;
+}
+.card-title {
+  font-family: var(--font-display);
+  font-size: 16px;
+  line-height: 1.26;
+  font-weight: 700;
+  letter-spacing: 0px;
+}
+.tab {
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: 0px;
+}
+.body {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  font-weight: 400;
+  letter-spacing: 0px;
+}
+.body-strong {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  font-weight: 500;
+  letter-spacing: 0px;
+}
+.item-title {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  font-weight: 700;
+  letter-spacing: 0px;
+}
+.chip {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: 0px;
+}
+.button {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: 0px;
+}
+.button-sm {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 1.5;
+  font-weight: 700;
+  letter-spacing: 0px;
+}
+.caption {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.3;
+  font-weight: 400;
+  letter-spacing: 0px;
+}
+.caption-sm {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 1.3;
+  font-weight: 400;
+  letter-spacing: 0px;
+}
+.time-chip {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 1.5;
+  font-weight: 700;
+  letter-spacing: 0px;
+}
+.eyebrow {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+.nav-label {
+  font-family: var(--font-sans);
+  font-size: 10px;
+  line-height: 1.5;
+  font-weight: 600;
+  letter-spacing: 0px;
+}
