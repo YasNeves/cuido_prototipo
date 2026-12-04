@@ -1,0 +1,2283 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cuidô protótipo</title>
+<link rel="stylesheet" href="ds/tokens.css">
+<link rel="stylesheet" href="ds/components/bundle.css">
+<style>
+/* VOICE: acolhedor, calmo; o app é o protagonista.
+   IDEA: um aparelho real na mesa de revisão, com um caderno de notas da etapa ao lado.
+   PICTURE: o próprio protótipo, 390x844, no centro.
+   COLOUR and TYPE: só tokens do DS Cuidô (azul de moldura, laranja de ação, verde, lilás da criança); Nunito fala, DM Sans informa.
+   LAYOUT: painel de revisão à esquerda (some abaixo de 900px), aparelho à direita; em telas de celular o app ocupa a tela toda. */
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--surface-warm);color:var(--ink);font-family:var(--font-sans);overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.stage{min-height:100vh;display:flex;align-items:center;justify-content:center;gap:56px;padding:24px 16px}
+.boot{font:600 16px/1.4 var(--font-sans);color:var(--ink-soft);padding:40px;text-align:center}
+
+/* Aparelho */
+.device{position:relative;flex:none;width:414px;height:868px;padding:12px;border-radius:60px;background:var(--neutral-ink);box-shadow:0 30px 80px rgba(24,52,49,.22);zoom:var(--fit,1)}
+.screenbox{position:relative;width:390px;height:844px;border-radius:48px;overflow:hidden;overflow:clip;background:var(--canvas);isolation:isolate}
+.sbar{position:absolute;top:0;left:0;right:0;height:47px;z-index:30;display:flex;justify-content:space-between;align-items:center;padding:4px 28px 0 40px;color:var(--on-brand-blue);font:600 16px/1 var(--font-sans);pointer-events:none}
+.sbar svg{display:block}
+.screen{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;animation:enter .18s ease-out}
+.screen::-webkit-scrollbar{display:none}
+@keyframes enter{from{opacity:0;transform:translateY(6px)}}
+@keyframes fadeIn{from{opacity:0}}
+@keyframes fadeOut{to{opacity:0}}
+.fade-in{animation:enter .18s ease-out}
+.grp{display:flex;flex-direction:column;gap:var(--space-xl)}
+.navwrap{position:absolute;left:0;right:0;bottom:0;z-index:20;padding-bottom:22px;background:rgba(255,254,249,.89);backdrop-filter:blur(36px);-webkit-backdrop-filter:blur(36px);border-top:1px solid var(--hairline);box-shadow:var(--shadow-nav)}
+.navwrap::after{content:'';position:absolute;bottom:8px;left:50%;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:var(--neutral-ink)}
+.navwrap .cu-nav{height:auto;min-height:62px;background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.navwrap .cu-nav__item{color:var(--ink-soft);cursor:pointer;min-height:54px;justify-content:center}
+.navwrap .cu-nav__item.is-active{color:var(--ink)}
+/* Toasts: no topo do aparelho, sem capturar toques, saem sozinhos após 2,5 s */
+.toasts{position:absolute;top:8px;left:12px;right:12px;z-index:60;display:flex;justify-content:center;pointer-events:none}
+.toast{display:flex;align-items:center;gap:10px;max-width:340px;padding:10px 16px 10px 10px;border-radius:var(--radius-lg);background:var(--brand-green);color:var(--inverse-ink);font:600 14px/1.4 var(--font-sans);box-shadow:var(--shadow-overlay);animation:toastIn .26s cubic-bezier(.2,.8,.2,1)}
+.toast.is-leaving{animation:toastOut .22s ease-in forwards}
+.toast__icon{flex:none;width:28px;height:28px;border-radius:var(--radius-full);display:grid;place-items:center;background:var(--block-lime);color:var(--ink)}
+@keyframes toastIn{from{opacity:0;transform:translateY(-14px) scale(.98)}}
+@keyframes toastOut{to{opacity:0;transform:translateY(-10px)}}
+
+@media (max-width:480px){
+  .stage{padding:0;display:block}
+  .device{zoom:1!important;width:100vw;height:100dvh;padding:0;border-radius:0;box-shadow:none}
+  .screenbox{width:100%;height:100%;border-radius:0}
+  .sbar{display:none}
+  .toasts{top:calc(env(safe-area-inset-top, 0px) + 8px)}
+}
+</style>
+</head>
+<body>
+
+<style>
+/* Cabeçalho em onda (HeaderWave) + conteúdo padronizado */
+.hdr.cu-header{padding-top:54px;min-height:212px}
+.hdr--hero.cu-header{min-height:252px}
+.hdr__bar{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;min-height:44px;margin:0 -6px}
+.hdr__title{margin:0;text-align:center;font:var(--text-screen-title)}
+.hdr__icon{width:44px;height:44px;border:0;padding:0;background:none;color:inherit;border-radius:var(--radius-full);display:grid;place-items:center;cursor:pointer}
+.hdr__date{margin:var(--space-md) 0 var(--space-xs);font:600 14px/1.3 var(--font-sans)}
+.hdr__hero{margin:0;font:var(--text-display-hero)}
+.hdr__h{margin:var(--space-lg) 0 var(--space-xs);font:var(--text-headline-h1);max-width:230px}
+.hdr__lead{margin:0;font:600 16px/1.35 var(--font-display);max-width:230px}
+.hdr .cu-dates{margin-top:var(--space-sm)}
+.hdr__cta{margin-top:var(--space-lg)}
+.hdr__mascot{position:absolute;z-index:-1;pointer-events:none;user-select:none}
+.m-home{width:200px;right:-16px;top:58px}
+.m-diario{width:170px;height:auto;right:-24px;top:70px}
+.m-jornada{width:180px;right:-16px;top:6px}
+.m-med{width:116px;right:-6px;top:106px}
+
+/* Ajustes de padronização sobre os componentes do DS */
+.cu-btn--header{height:44px;padding:0 22px;font-size:19px;font-weight:700}
+.cu-btn--primary{width:100%;min-width:0;height:52px;font-size:19px;font-weight:700}
+.cu-tab{height:48px}
+.cu-section__row{align-items:center}
+.cu-section .cu-link{min-height:44px;padding:0 4px;margin-right:-4px;font-weight:600}
+.cu-insight,.cu-journey,.cu-content--wide{width:100%}
+.cu-insight .cu-link,.cu-journey .cu-link{min-height:44px;align-self:flex-start}
+.cu-input,.cu-menu{width:100%}
+.cu-menu__item{cursor:pointer;min-height:48px}
+.cu-menu__item:hover,.cu-menu__item:focus-visible{background:var(--block-lime-soft);outline:none}
+
+/* Miolo */
+.body{padding:var(--space-lg) var(--space-lg) 124px;display:flex;flex-direction:column;gap:var(--space-xl)}
+.sec{display:flex;flex-direction:column;gap:var(--space-md)}
+.sec__note{margin:-4px 0 0;font:var(--text-caption);color:var(--ink-soft)}
+.rail{display:flex;gap:var(--space-sm);overflow-x:auto;scroll-snap-type:x mandatory;margin:-4px calc(-1 * var(--space-lg)) -12px;padding:4px var(--space-lg) 16px;scroll-padding-inline:var(--space-lg);scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.rail>*{flex:none;scroll-snap-align:start}
+.rail{cursor:grab;outline:none}
+.rail:focus-visible{box-shadow:var(--focus-ring);border-radius:var(--radius-lg)}
+.rail.is-drag{cursor:grabbing;scroll-snap-type:none;user-select:none}
+.rail img{-webkit-user-drag:none}
+.rail--eq>*{display:flex}
+.rail .cu-reminder{width:264px;height:auto}
+.rail .cu-content{height:172px}
+.rail .cu-chip{flex:none;white-space:nowrap}
+.cu-content__eyebrow{font-size:11px}
+.cu-btn .cu-icon,.cu-link .cu-icon,.cu-chip .cu-icon{flex:none}
+.fchip--all .cu-chip{background:var(--canvas);border-color:var(--outline-soft);color:var(--ink)}
+.fchip--all .cu-chip.is-selected{background:var(--brand-green);border-color:var(--brand-green);color:var(--block-lime)}
+.fchip--lime .cu-chip{background:var(--block-lime-soft);border-color:var(--block-lime);color:var(--ink)}
+.fchip--lime .cu-chip.is-selected{background:var(--block-lime);border-color:var(--ink)}
+.fchip--lilac .cu-chip{background:var(--tint-lilac);border-color:var(--block-lilac);color:var(--ink-purple)}
+.fchip--lilac .cu-chip.is-selected{background:var(--block-lilac);border-color:var(--ink-purple)}
+.fchip--blue .cu-chip{background:var(--tint-blue);border-color:var(--block-blue);color:var(--ink)}
+.fchip--blue .cu-chip.is-selected{background:var(--block-blue);border-color:var(--ink)}
+.fchip--peach .cu-chip{background:var(--tint-peach);border-color:var(--block-peach);color:var(--ink)}
+.fchip--peach .cu-chip.is-selected{background:var(--block-peach);border-color:var(--ink-body);color:var(--ink-body)}
+.fchip .cu-chip.is-selected{border-width:2px}
+.rail .cu-content__title{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tap{cursor:pointer}
+.stack{display:flex;flex-direction:column;gap:var(--space-sm)}
+.stack .cu-reminder,.stack .cu-row{width:100%}
+.stack .cu-row{height:auto;min-height:52px;padding-block:6px}
+.chips{display:flex;flex-wrap:wrap;gap:var(--space-sm)}
+.chipw{display:contents}
+.cta{display:flex;flex-direction:column;gap:var(--space-sm)}
+.cta__hint{margin:0;text-align:center;font:var(--text-caption);color:var(--ink-soft)}
+.prog{display:flex;flex-direction:column;gap:var(--space-xs)}
+.prog__row{display:flex;justify-content:space-between;font:var(--text-caption);color:var(--ink)}
+.prog__row b{font-weight:700}
+.prog__bar{height:8px;border-radius:var(--radius-pill);background:var(--block-lime-soft);overflow:hidden}
+.prog__bar i{display:block;height:100%;border-radius:inherit;background:var(--brand-green);transition:width .3s}
+.empty{margin:0;padding:var(--space-lg);border-radius:var(--radius-lg);background:var(--surface-warm);border:1px dashed var(--outline-soft);font:var(--text-caption);color:var(--ink-soft);text-align:center}
+.info{margin:0;padding:var(--space-md) var(--space-lg);border-radius:var(--radius-lg);background:var(--tint-blue);color:var(--ink);font:14px/1.45 var(--font-sans)}
+</style>
+
+<style>
+/* Diário */
+.tabs--child .cu-tab.is-selected{background:var(--brand-purple);color:var(--tint-lilac)}
+.tabs--child .cu-tab.is-default{background:var(--block-lime-soft);color:var(--ink);border-color:var(--brand-green)}
+.tabs__note{margin:var(--space-sm) 0 0;font:var(--text-caption);color:var(--ink-soft)}
+.mood{width:84px;height:108px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:4px;padding:10px 4px;border-radius:var(--radius-lg);border:1px solid var(--block-lime);background:var(--block-lime-soft);color:var(--ink);font:600 14px/1.2 var(--font-sans);cursor:pointer;box-shadow:var(--shadow-card)}
+.mood img{width:64px;height:56px;object-fit:contain}
+.mood[aria-pressed="true"]{background:var(--block-lime);border:2px solid var(--ink)}
+.diary--child .mood{background:var(--tint-lilac);border-color:var(--block-lilac);color:var(--ink-purple)}
+.diary--child .mood[aria-pressed="true"]{background:var(--block-lilac);border-color:var(--ink-purple)}
+.diary--child .cu-section{color:var(--ink-purple)}
+.diary--child .cu-chip{background:var(--tint-lilac);border-color:var(--block-lilac);color:var(--ink-purple)}
+.diary--child .cu-chip.is-selected{background:var(--block-lilac);border-color:var(--ink-purple)}
+
+/* Diário: régua navegável */
+.dates .cu-dates__day{cursor:pointer;padding:4px 0 2px;border-radius:var(--radius-md)}
+.dates .cu-dates__num,.mcal__num{transition:background-color .2s ease,color .2s ease,box-shadow .2s ease}
+.dates .cu-dates__day::after,.mcal__day::after{transition:background-color .2s ease}
+.mcal,.dates{animation:fadeIn .18s ease-out}
+.dates .cu-dates__day::after{content:'';width:6px;height:6px;border-radius:var(--radius-full);background:transparent}
+.dates .cu-dates__day.has-entry::after{background:var(--block-lime)}
+.dates .cu-dates__day.is-sel .cu-dates__num{background:var(--canvas);color:var(--ink);font-weight:800;box-shadow:0 0 0 2px var(--block-lime)}
+.dates .cu-dates__day.is-future{opacity:.5;cursor:default}
+.dates .cu-dates__day:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.dates .cu-dates__nav{width:28px;min-height:44px;display:grid;place-items:center;padding:0}
+.dates .cu-dates__nav:disabled{opacity:.35;cursor:default}
+.hdr__icon:disabled{opacity:.35;cursor:default}
+.me{display:flex;align-items:center;justify-content:space-between;gap:var(--space-lg)}
+.me__txt{flex:1}
+.me__txt .hdr__h,.me__txt .hdr__lead{max-width:none}
+.me__av{flex:none;width:72px;height:72px;margin-top:var(--space-lg);border-radius:var(--radius-full);display:grid;place-items:center;background:var(--block-lime);color:var(--ink);border:3px solid var(--canvas);box-shadow:var(--shadow-card);font:900 30px/1 var(--font-display)}
+.hdr__icon--toggle[aria-expanded="true"]{background:var(--canvas);color:var(--brand-blue)}
+.mcal{margin-top:var(--space-xs)}
+.mcal__head{display:grid;grid-template-columns:44px 1fr 44px;align-items:center}
+.mcal__title{margin:0;text-align:center;font:800 19px/1.2 var(--font-display)}
+.mcal__grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:2px;margin-top:var(--space-xs)}
+.mcal__wd{padding:4px 0 6px;text-align:center;font:700 13px/1 var(--font-display)}
+.mcal__day{height:46px;padding:0;border:0;background:none;color:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:var(--radius-md);cursor:pointer}
+.mcal__day::after{content:'';width:6px;height:6px;border-radius:var(--radius-full);background:transparent}
+.mcal__day.has-entry::after{background:var(--block-lime)}
+.mcal__num{width:30px;height:30px;border-radius:var(--radius-full);display:grid;place-items:center;font:600 15px/1 var(--font-sans)}
+.mcal__day.is-today .mcal__num{background:var(--block-blue);color:var(--brand-blue);font-weight:700}
+.mcal__day.is-sel .mcal__num{background:var(--canvas);color:var(--ink);font-weight:800;box-shadow:0 0 0 2px var(--block-lime)}
+.mcal__day:disabled{opacity:.45;cursor:default}
+.mcal__foot{display:flex;align-items:center;justify-content:space-between;gap:var(--space-sm);margin-top:var(--space-xs);font:600 14px/1.3 var(--font-sans)}
+.mcal__today{min-height:44px;padding:0 var(--space-lg);border-radius:var(--radius-pill);border:1.5px solid currentColor;background:none;color:inherit;font:700 14px/1 var(--font-sans);cursor:pointer}
+.notecard{display:flex;flex-direction:column;gap:var(--space-sm);width:100%;padding:var(--space-lg);text-align:left;border:1px solid var(--block-lime);border-radius:var(--radius-lg);background:var(--block-lime-soft);color:var(--ink);cursor:pointer;box-shadow:var(--shadow-card)}
+.diary--child .notecard{border-color:var(--block-lilac);background:var(--tint-lilac)}
+.notecard__text{font:400 15px/1.5 var(--font-sans);color:var(--ink-body);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.notecard__edit{display:inline-flex;align-items:center;gap:6px;font:700 14px/1.2 var(--font-sans);color:var(--ink)}
+.diary--child .notecard__edit{color:var(--ink-purple)}
+
+/* Notas */
+.topbar{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:54px 10px 8px;background:var(--canvas);color:var(--ink);border-bottom:1px solid var(--hairline)}
+.topbar__title{margin:0;text-align:center;font:var(--text-screen-title)}
+.ctx{display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-sm)}
+.ctx__chip{padding:6px 12px;border-radius:var(--radius-pill);border:1px solid var(--block-lime);background:var(--block-lime-soft);color:var(--ink);font:700 13px/1.2 var(--font-sans)}
+.ctx__chip--child{border-color:var(--block-lilac);background:var(--tint-lilac);color:var(--ink-purple)}
+.ctx__date{font:600 14px/1.2 var(--font-sans);color:var(--ink-soft)}
+.ctx__tags{flex-basis:100%;margin:0;font:var(--text-caption);color:var(--ink-soft)}
+.note{display:flex;flex-direction:column;gap:var(--space-md)}
+.note__prompt{font:600 17px/1.4 var(--font-display);color:var(--ink)}
+.note__area{width:100%;min-height:340px;resize:vertical;padding:var(--space-lg);border:1px solid var(--ink);border-radius:var(--radius-lg);background:var(--canvas);color:var(--ink-body);font:400 16px/1.55 var(--font-sans)}
+.note__area::placeholder{color:var(--ink-soft)}
+.note__area:focus{outline:none;box-shadow:var(--focus-ring)}
+.note__meta{margin:calc(-1 * var(--space-md)) 0 0;text-align:right;font:var(--text-caption-sm);color:var(--ink-soft)}
+
+/* Conteúdos */
+.m-cont{width:150px;right:-20px;top:70px}
+.sbar--dark{color:var(--ink)}
+.hdr--content.cu-header{min-height:232px}
+.chead{display:flex;align-items:flex-start;gap:var(--space-md);margin-top:var(--space-md)}
+.chead__icon{flex:none;width:48px;height:48px;border-radius:var(--radius-full);background:rgba(255,255,255,.5);display:grid;place-items:center}
+.chead__t{margin:0;font:var(--text-headline-h1)}
+.chead__d{margin:var(--space-xs) 0 0;font:600 16px/1.35 var(--font-display)}
+.player{display:flex;flex-direction:column;gap:var(--space-sm)}
+.player__row{display:flex;align-items:center;gap:var(--space-md)}
+.player__btn{flex:none;width:56px;height:56px;padding:0;border:0;border-radius:var(--radius-full);background:var(--brand-green);color:var(--block-lime);display:grid;place-items:center;cursor:pointer;box-shadow:var(--shadow-card)}
+.player__track{flex:1;display:flex;flex-direction:column;gap:2px}
+.player__time{font:var(--text-caption-sm);color:var(--ink-soft)}
+.player__note{margin:0;font:var(--text-caption-sm);color:var(--ink-soft)}
+.player input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;margin:0;background:transparent;cursor:pointer}
+.player input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:var(--radius-pill);background:linear-gradient(var(--brand-green),var(--brand-green)) 0 0/var(--pct) 100% no-repeat,var(--hairline)}
+.player input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-7px;border-radius:var(--radius-full);background:var(--brand-green);border:3px solid var(--canvas);box-shadow:var(--shadow-card)}
+.player input[type=range]::-moz-range-track{height:6px;border-radius:var(--radius-pill);background:var(--hairline)}
+.player input[type=range]::-moz-range-progress{height:6px;border-radius:var(--radius-pill);background:var(--brand-green)}
+.player input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:var(--radius-full);background:var(--brand-green);border:3px solid var(--canvas)}
+.player input[type=range]:focus-visible{outline:none;box-shadow:var(--focus-ring);border-radius:var(--radius-pill)}
+.cmeta{margin:0;font:var(--text-caption);color:var(--ink-soft)}
+.cbody h2{margin:0 0 var(--space-md);font:var(--text-headline-h2);color:var(--ink)}
+.cbody h3{margin:var(--space-xl) 0 var(--space-xs);font:var(--text-headline-h3);color:var(--ink)}
+.cbody h3:first-child{margin-top:0}
+.cbody p{margin:0 0 var(--space-md);font:400 16px/1.6 var(--font-sans);color:var(--ink-body);border-radius:var(--radius-md);transition:background .3s,box-shadow .3s}
+.cbody p.is-on{background:var(--hl);box-shadow:0 0 0 8px var(--hl)}
+
+/* Jornada */
+.jmap{position:relative;width:100%}
+.jmap>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.jnode{position:absolute;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;border:0;background:none;cursor:pointer;color:var(--ink);font-family:var(--font-sans)}
+.jnode:focus-visible{box-shadow:none}
+.jnode__icon{display:block;width:52px;height:64px;transition:transform .2s}
+.jnode--current .jnode__icon{width:60px;height:74px}
+.jnode--future .jnode__icon{opacity:.55}
+.jnode:focus-visible .jnode__icon{border-radius:14px;box-shadow:var(--focus-ring)}
+.jnode.is-sel .jnode__icon{transform:translateY(-3px) scale(1.06)}
+.jnode.is-sel .jnode__label{background:var(--block-blue)}
+.jnode__label{padding:1px 8px;border-radius:var(--radius-pill);background:var(--canvas);font:700 12px/1.3 var(--font-sans)}
+.jnode__badge{padding:3px 8px;border-radius:var(--radius-pill);background:var(--tint-blue);color:var(--ink);font:700 11px/1.1 var(--font-sans)}
+.jnode--current .jnode__badge{background:var(--brand-green);color:var(--block-lime)}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--space-sm)}
+.step{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:var(--space-sm);align-items:start}
+.step:not(:last-child)::before{content:'';position:absolute;right:21px;top:32px;width:2px;height:calc(100% + var(--space-sm));background:var(--hairline)}
+.step.is-done:not(:last-child)::before{background:var(--block-lime)}
+.step__mark{position:relative;z-index:1;width:44px;height:64px;display:grid;place-items:center}
+.step__dot{width:30px;height:30px;border-radius:var(--radius-full);background:var(--canvas);border:2px solid var(--hairline)}
+.step.is-next .cu-check{border:2px solid var(--brand-green)}
+.step__card{background:var(--surface-warm);border:1px solid var(--hairline);border-radius:var(--radius-lg);box-shadow:var(--shadow-card)}
+.step.is-done .step__card{background:var(--block-lime-soft);border-color:var(--block-lime)}
+.step__head{display:flex;align-items:center;gap:var(--space-xs);min-height:64px;padding:8px 6px 8px 16px}
+.step__body{flex:1}
+.step__t{margin:0;font:var(--text-item-title);color:var(--ink)}
+.step__s{margin:0;font:var(--text-caption-sm);color:var(--ink-soft)}
+.step__more{flex:none;width:44px;height:44px;padding:0;border:0;border-radius:var(--radius-full);background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.step__more .cu-icon{transition:transform .2s}
+.step__more[aria-expanded="true"] .cu-icon{transform:rotate(180deg)}
+.step__info{margin:0 var(--space-lg);padding:var(--space-md) 0 var(--space-lg);border-top:1px solid var(--hairline)}
+.step.is-done .step__info{border-top-color:var(--block-lime)}
+.step__info dl{margin:0 0 var(--space-md);display:grid;grid-template-columns:1fr 1fr;gap:var(--space-md) var(--space-lg)}
+.step__info .full{grid-column:1/-1}
+.step__info dt{font:var(--text-caption-sm);color:var(--ink-soft)}
+.step__info dd{margin:2px 0 0;font:500 15px/1.4 var(--font-sans);color:var(--ink)}
+.step__info .cu-btn--card{height:44px}
+.jtotal{display:flex;align-items:center;justify-content:space-between;gap:var(--space-md);width:100%;padding:var(--space-md) var(--space-md) var(--space-md) var(--space-lg);border-radius:var(--radius-lg);background:var(--primary);color:var(--on-primary);box-shadow:var(--shadow-card);text-align:left}
+.jtotal p{margin:0;font:600 14px/1.3 var(--font-sans)}
+.jtotal b{display:block;font:900 26px/1.15 var(--font-display)}
+.jtotal__edit{flex:none;width:48px;height:48px;padding:0;border:0;border-radius:var(--radius-md);background:var(--canvas);color:var(--primary);display:grid;place-items:center;cursor:pointer}
+
+/* Perfil */
+.picker{position:relative}
+.picker .cu-input__box,.picker input{cursor:pointer}
+.picker__menu{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:15}
+
+/* Tags de ciclo */
+.tags{display:flex;flex-wrap:wrap;gap:var(--space-sm)}
+.tag{display:inline-flex;align-items:center;min-height:28px;padding:4px 12px;border-radius:var(--radius-pill);border:1px solid transparent;font:700 13px/1.2 var(--font-sans);white-space:nowrap}
+.tag--quimio{background:var(--tint-blue);border-color:var(--block-blue);color:var(--ink)}
+.tag--radio{background:var(--tint-peach);border-color:var(--block-peach);color:var(--ink)}
+.tag--now{background:var(--brand-green);color:var(--block-lime)}
+.tag--done{background:var(--block-lime);color:var(--ink)}
+.tag--plan{background:var(--canvas);border-color:var(--outline-soft);color:var(--ink-soft)}
+.det{scroll-margin-top:12px}
+.advance{display:flex;flex-direction:column;gap:var(--space-sm);padding:var(--space-lg);border-radius:var(--radius-xl);background:var(--block-lime-soft);border:1px solid var(--block-lime)}
+.advance__t{margin:0;font:var(--text-headline-h3);color:var(--ink)}
+.advance__b{margin:0;font:15px/1.45 var(--font-sans);color:var(--ink-soft)}
+.advance .cu-btn--card,.sos .cu-btn--card,.suggest .cu-btn--card{height:44px;align-self:flex-start}
+.tiles{display:flex;gap:var(--space-sm);justify-content:space-between}
+.tilew{display:contents}
+.tiles .cu-tile{flex:1;width:auto;height:120px}
+
+/* Formulários */
+.form{gap:var(--space-xl)}
+.fsec{display:flex;flex-direction:column;gap:var(--space-md)}
+.fpanel{display:flex;flex-direction:column;gap:var(--space-md);padding-top:var(--space-xs)}
+.field .cu-input{gap:6px}
+.field .cu-input__label,.flabel{margin:0;font:var(--text-headline-h3);color:var(--ink)}
+.field .cu-input--field input{font:500 17px/1.4 var(--font-sans);color:var(--ink-body)}
+.field.has-error .cu-input__box{border-color:var(--ink);box-shadow:0 0 0 4px var(--tint-peach)}
+.field.is-disabled .cu-input__box{background:var(--surface-warm);border-color:var(--outline-soft)}
+.field input:disabled{color:var(--ink-soft)}
+.ferr{display:flex;align-items:flex-start;gap:8px;margin:8px 2px 0;color:var(--ink);font:500 14px/1.4 var(--font-sans);animation:fadeIn .2s ease-out}
+.ferr::before{content:'';flex:none;width:8px;height:8px;margin-top:6px;border-radius:var(--radius-full);background:var(--block-peach)}
+.fgrid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-md);align-items:start}
+.suffix-row{display:flex;align-items:flex-end;gap:var(--space-md)}
+.suffix-row .field{flex:1}
+.suffix{padding-bottom:17px;font:600 16px/1 var(--font-sans);color:var(--ink)}
+.fsum{margin:0;padding:var(--space-md) var(--space-lg);border-radius:var(--radius-lg);background:var(--surface-warm);border:1px solid var(--hairline);font:15px/1.45 var(--font-sans);color:var(--ink)}
+.chk{position:relative;display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer;font:600 15px/1.3 var(--font-sans);color:var(--ink)}
+.chk input{position:absolute;opacity:0;width:1px;height:1px}
+.chk__box{flex:none;width:26px;height:26px;border-radius:8px;border:1.5px solid var(--ink);background:var(--canvas);display:grid;place-items:center;color:var(--ink)}
+.chk input:checked+.chk__box{background:var(--block-lime)}
+.chk input:focus-visible+.chk__box{box-shadow:var(--focus-ring)}
+.opts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-sm)}
+.opt{min-height:60px;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:var(--radius-lg);border:1px solid var(--ink);background:var(--canvas);color:var(--ink);font:600 14px/1.25 var(--font-sans);text-align:left;cursor:pointer}
+.opt .cu-icon{flex:none}
+.opt[aria-checked="true"]{background:var(--brand-green);border-color:var(--brand-green);color:var(--block-lime)}
+.wdays{display:flex;justify-content:space-between;gap:4px}
+.wday{width:44px;height:44px;border-radius:var(--radius-full);border:1px solid var(--ink);background:var(--canvas);color:var(--ink);font:800 15px/1 var(--font-display);cursor:pointer}
+.wday[aria-pressed="true"]{background:var(--brand-green);border-color:var(--brand-green);color:var(--block-lime)}
+.times{display:flex;flex-direction:column;gap:var(--space-sm)}
+.times__row{display:flex;align-items:center;gap:var(--space-sm)}
+.times__row .field{flex:1}
+.addline{align-self:flex-start;min-height:44px;padding:0 4px;border:0;background:none;color:var(--ink);font:700 16px/1 var(--font-sans);cursor:pointer}
+.suggest{display:flex;flex-direction:column;gap:var(--space-md);padding:var(--space-lg);border-radius:var(--radius-lg);background:var(--block-lime-soft);border:1px solid var(--brand-green)}
+.suggest__head{display:flex;gap:var(--space-md);align-items:flex-start}
+.suggest__icon{flex:none;width:36px;height:36px;border-radius:10px;background:var(--brand-green);color:var(--block-lime);display:grid;place-items:center}
+.suggest__t{margin:0;font:var(--text-headline-h3);color:var(--ink)}
+.suggest__s{margin:2px 0 0;font:var(--text-caption);color:var(--ink-soft)}
+.suggest__row{display:flex;align-items:center;justify-content:space-between;gap:var(--space-md)}
+.suggest__row b{font:900 30px/1 var(--font-display);color:var(--ink)}
+.suggest__when{display:flex;flex-direction:column;gap:2px}
+.ibox{display:flex;flex-direction:column;gap:var(--space-md);padding:var(--space-lg);border-radius:var(--radius-lg);background:var(--surface-warm);border:1px solid var(--hairline)}
+.ibox__t{margin:0;font:700 15px/1.3 var(--font-sans);color:var(--ink)}
+.ibox .cu-input__label{font:700 15px/1.3 var(--font-sans)}
+.ibox .suggest{background:var(--tint-lime);border-color:var(--hairline)}
+.ibox .suggest__icon{background:var(--block-lime-soft);color:var(--ink);font:700 16px/1 var(--font-sans)}
+.ibox .suggest__t{font:700 16px/1.3 var(--font-sans)}
+.ibox .suggest__s{font:13px/1.4 var(--font-sans)}
+.suggest__next{margin:0;padding-top:var(--space-sm);border-top:1px solid var(--hairline);font:13px/1.45 var(--font-sans);color:var(--ink-soft)}
+.suggest__when small{font:500 13px/1.2 var(--font-sans);color:var(--ink-soft)}
+.suggest__stat{margin:0;font:600 14px/1.4 var(--font-sans);color:var(--ink)}
+.suggest__cmp{margin:0;padding-top:var(--space-sm);border-top:1px solid var(--block-lime);font:14px/1.4 var(--font-sans);color:var(--ink-soft)}
+.suggest__row .cu-btn--card{align-self:center}
+.topbar--form{row-gap:var(--space-sm)}
+.topbar__actions{grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:var(--space-md);padding-bottom:4px}
+.txtbtn{min-height:44px;padding:0 var(--space-lg);border:0;border-radius:var(--radius-pill);background:none;color:var(--ink);font:700 16px/1 var(--font-sans);display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.txtbtn--sm{min-height:36px;padding:0 10px;font-size:14px;text-decoration:underline}
+.dangerlink{align-self:center;min-height:44px;padding:0 var(--space-lg);border:0;background:none;color:var(--ink);font:700 16px/1 var(--font-sans);display:inline-flex;align-items:center;gap:8px;cursor:pointer;text-decoration:underline}
+
+/* SOS */
+.sos{display:flex;flex-direction:column;gap:var(--space-sm);padding:var(--space-lg);border-radius:var(--radius-lg);background:var(--surface-warm);border:1px solid var(--hairline);box-shadow:var(--shadow-card)}
+.sos__head{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--space-md)}
+.sos__t{margin:0;font:var(--text-item-title);color:var(--ink)}
+.sos__i{margin:2px 0 0;font:var(--text-caption);color:var(--ink-soft)}
+.sos__none{margin:0;font:var(--text-caption);color:var(--ink-soft)}
+.sos__log{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+.sos__log li{display:flex;justify-content:space-between;align-items:center;gap:var(--space-sm);font:14px/1.3 var(--font-sans);color:var(--ink)}
+
+/* Bottom sheet */
+.scrim.scrim--sheet{padding:0;align-items:flex-end}
+.sheet{position:relative;width:100%;max-height:calc(100% - 56px);display:flex;flex-direction:column;border-radius:var(--radius-xl) var(--radius-xl) 0 0;background:var(--canvas);box-shadow:var(--shadow-overlay);animation:sheetIn .3s cubic-bezier(.2,.8,.2,1);outline:none}
+.is-leaving .sheet{animation:sheetOut .24s ease-in forwards}
+@keyframes sheetIn{from{transform:translateY(100%)}}
+@keyframes sheetOut{to{transform:translateY(100%)}}
+.sheet__grab{touch-action:none;cursor:grab}
+.sheet__handle{display:block;width:100%;height:24px;padding:0;border:0;background:none;cursor:grab;position:relative}
+.sheet__handle::before{content:'';position:absolute;left:50%;top:10px;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:var(--outline-soft)}
+.sheet__handle:focus-visible{outline:none}
+.sheet__handle:focus-visible::before{box-shadow:var(--focus-ring)}
+.sheet__head{display:flex;align-items:center;justify-content:space-between;gap:var(--space-sm);padding:var(--space-sm) var(--space-sm) 0 var(--space-xl)}
+.sheet__t{margin:0;font:var(--text-headline-h2);color:var(--ink)}
+.sheet__close{color:var(--ink);font:600 20px/1 var(--font-sans)}
+.sheet__body{flex:1;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:var(--space-lg);padding:var(--space-md) var(--space-xl) var(--space-xl)}
+.sheet__foot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-sm);align-items:center;padding:var(--space-md) var(--space-xl) 30px;border-top:1px solid var(--hairline);background:var(--canvas)}
+.sheet__foot .cu-btn--primary{height:52px}
+.sheet__state{text-align:center;font:700 14px/1.3 var(--font-sans);color:var(--ink)}
+.btn2--wide{width:100%}
+.who{display:flex;align-items:center;gap:var(--space-md)}
+.who__av{flex:none;width:52px;height:52px;border-radius:var(--radius-full);display:grid;place-items:center;background:var(--block-lilac);color:var(--ink-purple);font:900 18px/1 var(--font-display)}
+.who__av--carer{background:var(--block-lime);color:var(--ink)}
+.who__n{margin:0;font:var(--text-headline-h3);color:var(--ink)}
+.who__s{margin:2px 0 0;font:var(--text-caption);color:var(--ink-soft)}
+.dlist{margin:0;display:flex;flex-direction:column;gap:var(--space-md)}
+.dlist dt{font:var(--text-caption-sm);color:var(--ink-soft)}
+.dlist dd{margin:2px 0 0;font:500 16px/1.45 var(--font-sans);color:var(--ink)}
+.fhelp{margin:var(--space-sm) 0 0;font:var(--text-caption);color:var(--ink-soft)}
+.opts--1{grid-template-columns:minmax(0,1fr)}
+.plist{display:flex;flex-direction:column;gap:var(--space-sm)}
+.prow{display:flex;align-items:center;gap:var(--space-md);width:100%;min-height:68px;padding:var(--space-sm) var(--space-md);border-radius:var(--radius-lg);border:1px solid var(--hairline);background:var(--surface-warm);text-align:left;cursor:pointer;color:var(--ink)}
+.prow[aria-checked="true"]{border:2px solid var(--brand-green);background:var(--block-lime-soft)}
+.prow .who__av{width:44px;height:44px;font-size:16px}
+.prow__txt{flex:1;display:flex;flex-direction:column;gap:2px}
+.prow__txt b{font:var(--text-item-title)}
+.prow__txt span{font:var(--text-caption-sm);color:var(--ink-soft)}
+.prow__radio{flex:none;width:28px;height:28px;border-radius:var(--radius-full);border:1.5px solid var(--outline-soft);display:grid;place-items:center;background:var(--canvas)}
+.prow[aria-checked="true"] .prow__radio{background:var(--block-lime);border-color:var(--brand-green)}
+.rows-click .cu-row__title{flex:1;align-self:stretch;display:flex;align-items:center;flex-wrap:wrap;column-gap:4px;cursor:pointer;border-radius:var(--radius-pill);padding:6px 0}
+.rows-click .cu-row__title:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.rows-click .cu-row__detail{white-space:normal}
+
+/* Troca rápida de paciente (Início) */
+.pswitch{display:inline-flex;align-items:center;gap:var(--space-sm);min-height:44px;padding:4px 12px 4px 4px;border:0;border-radius:var(--radius-pill);background:var(--canvas);color:var(--ink);box-shadow:var(--shadow-card);cursor:pointer}
+.pswitch__av{width:36px;height:36px;border-radius:var(--radius-full);display:grid;place-items:center;background:var(--block-lilac);color:var(--ink-purple);font:900 14px/1 var(--font-display)}
+.pswitch__txt{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}
+.pswitch__txt small{font:600 11px/1.2 var(--font-sans);color:var(--ink-soft)}
+.pswitch__txt b{font:800 16px/1.2 var(--font-display)}
+.hdr--hero .hdr__date{margin-top:var(--space-md)}
+.hdr--hero.cu-header{min-height:310px}
+
+/* Conclusões: check que "pulsa" e cartão que acende em lima e volta ao tom pastel */
+.cu-check{transition:background-color .25s ease,border-color .25s ease,transform .15s ease}
+@keyframes checkPop{0%{transform:scale(.6)}55%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes glow{0%{background-color:var(--block-lime);border-color:var(--brand-green)}}
+.pulse .cu-check.is-done{animation:checkPop .38s cubic-bezier(.2,.9,.3,1.3)}
+.pulse .cu-reminder,.step.pulse .step__card,.sos.pulse{animation:glow .9s ease-out}
+.advance{animation:enter .3s ease-out}
+
+/* Estados vazios */
+.emptycard{display:flex;flex-direction:column;gap:var(--space-md);padding:var(--space-lg);border-radius:var(--radius-xl);border:1px dashed var(--outline-soft);background:var(--surface-warm)}
+.emptycard__t{margin:0;font:var(--text-headline-h3);color:var(--ink)}
+.emptycard__b{margin:0;font:15px/1.45 var(--font-sans);color:var(--ink-soft)}
+.emptycard .cu-btn--card{height:44px;align-self:flex-start}
+
+/* Retorno de toque suave */
+.cu-btn,.cu-chip,.cu-check,.cu-tab,.cu-iconbtn,.mood,.opt,.wday,.prow,.pswitch,.notecard,.btn2,.btn-danger,.txtbtn,.addline,.hdr__icon,.jtotal__edit,.player__btn,.step__more,.mcal__day,.cu-nav__item,.tap article{transition:transform .15s ease,background-color .2s ease,box-shadow .2s ease,border-color .2s ease,color .2s ease}
+.cu-insight,.cu-journey,.cu-reminder,.step__card,.sos,.jnode__icon{transition:transform .15s ease,background-color .3s ease,border-color .3s ease}
+.tap .cu-insight,.tap .cu-journey{cursor:pointer}
+.cu-btn:active:not(:disabled),.cu-chip:active,.cu-check:active,.cu-tab:active,.cu-iconbtn:active,.mood:active,.opt:active,.wday:active,.prow:active,.pswitch:active,.notecard:active,.btn2:active,.btn-danger:active,.txtbtn:active,.addline:active,.hdr__icon:active:not(:disabled),.jtotal__edit:active,.player__btn:active,.step__more:active,.mcal__day:active:not(:disabled),.tap article:active,.jnode:active .jnode__icon,.rows-click .cu-row:active{transform:scale(.98)}
+.cu-row{transition:background-color .2s ease}
+.rows-click .cu-row:hover,.stack .cu-row:focus-within{background:var(--block-lime-soft)}
+
+/* Diálogo de confirmação */
+.scrim{position:absolute;inset:0;z-index:50;display:flex;align-items:flex-end;padding:16px 16px 32px;background:var(--overlay-scrim);animation:fadeIn .22s ease-out}
+.scrim.is-leaving{animation:fadeOut .22s ease-in forwards}
+.dlg{animation:dlgIn .26s cubic-bezier(.2,.8,.2,1)}
+.is-leaving .dlg{animation:dlgOut .2s ease-in forwards}
+@keyframes dlgIn{from{opacity:0;transform:translateY(18px) scale(.98)}}
+@keyframes dlgOut{to{opacity:0;transform:translateY(12px)}}
+.dlg{width:100%;padding:var(--space-xl);border-radius:var(--radius-xl);background:var(--canvas);box-shadow:var(--shadow-overlay)}
+.dlg__t{margin:0 0 var(--space-sm);font:var(--text-headline-h3);color:var(--ink)}
+.dlg__b{margin:0;font:15px/1.45 var(--font-sans);color:var(--ink-soft)}
+.dlg__actions{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-sm);margin-top:var(--space-xl)}
+.btn2,.btn-danger{min-height:52px;border-radius:var(--radius-pill);font:700 19px/1 var(--font-sans);cursor:pointer}
+.btn2{border:1.5px solid var(--ink);background:var(--canvas);color:var(--ink)}
+.btn-danger{border:0;background:var(--semantic-danger);color:var(--on-primary)}
+</style>
+
+<style>
+/* Painel de revisão (fora do aparelho) */
+.panel{width:300px;flex:none;display:flex;flex-direction:column;gap:var(--space-xl)}
+.panel h1{margin:0;font:900 40px/1.05 var(--font-display);color:var(--ink)}
+.panel__lead{margin:var(--space-sm) 0 0;font:16px/1.5 var(--font-sans);color:var(--ink-soft)}
+.panel h2{margin:0 0 var(--space-sm);font:var(--text-headline-h3);color:var(--ink)}
+.pnav{display:flex;flex-direction:column;gap:6px}
+.pnav button{display:flex;align-items:center;gap:var(--space-md);min-height:44px;padding:0 var(--space-lg);border:1px solid var(--hairline);border-radius:var(--radius-pill);background:var(--canvas);color:var(--ink);font:600 15px/1.2 var(--font-sans);cursor:pointer;text-align:left}
+.pnav button[aria-current="page"]{background:var(--block-lime);border-color:var(--block-lime)}
+.pseg{display:flex;gap:6px}
+.pseg button{flex:1;min-height:44px;border-radius:var(--radius-pill);border:1px solid var(--hairline);background:var(--canvas);color:var(--ink);font:600 14px/1.2 var(--font-sans);cursor:pointer}
+.pseg button[aria-pressed="true"]{background:var(--brand-green);color:var(--block-lime);border-color:var(--brand-green)}
+.pnotes{margin:0;padding-left:18px;font:14px/1.5 var(--font-sans);color:var(--ink-soft);display:flex;flex-direction:column;gap:6px}
+.pnotes b{color:var(--ink)}
+.psample{margin:0;font:12px/1.4 var(--font-sans);color:var(--ink-soft)}
+@media (max-width:900px){.panel{display:none}}
+</style>
+
+<div id="root"><p class="boot">Carregando o protótipo do Cuidô…</p></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+<script src="ds/components/bundle.js"></script>
+<script id="app">
+{
+const { useState, useEffect, useRef, useReducer, createContext, useContext } = React;
+const html = htm.bind(React.createElement);
+const F = React.Fragment;
+const C = window.Cuido;
+
+/* ---------- Ilustrações do DS ---------- */
+// Ilustrações do DS como arquivos do projeto (mesmos bytes dos originais do Design System).
+const ASSET_FILES = {
+  e53002781add2299778e46e32a75635c: 'mascote-conteudos', '4285b2ea0c473fd31e6df055a70fcae4': 'mascote-jornada', bb89be715a91020c4831eeb44cde641e: 'mascote-medicamentos',
+  '6e45eb5386fd19a2831518178d337b7f': 'emotion-feliz', '31870a129113866b92f8dbcee1acf082': 'emotion-animado', c2e7125873e76695c8082653c3b3fa71: 'emotion-calmo',
+  '6b78abc63bdf07800bff7a209cda19bc': 'emotion-cansado', ab824f5efd90e9da6fbec5b2f728ca8f: 'emotion-sonolento', '69cabb863cb76208c01b1333463b3ed5': 'emotion-triste',
+  fdcc0fdd3778b2c324ed36deda1f156e: 'emotion-irritado'
+};
+const B = id => `assets/ilustracoes/${ASSET_FILES[id]}.svg`;
+const ART = {
+  home: B('e53002781add2299778e46e32a75635c'),
+  jornada: B('4285b2ea0c473fd31e6df055a70fcae4'),
+  med: B('bb89be715a91020c4831eeb44cde641e')
+};
+const MOODS = [
+  ['feliz', 'Feliz', B('6e45eb5386fd19a2831518178d337b7f')],
+  ['animado', 'Animado', B('31870a129113866b92f8dbcee1acf082')],
+  ['calmo', 'Calmo', B('c2e7125873e76695c8082653c3b3fa71')],
+  ['cansado', 'Cansado', B('6b78abc63bdf07800bff7a209cda19bc')],
+  ['sonolento', 'Sonolento', B('ab824f5efd90e9da6fbec5b2f728ca8f')],
+  ['triste', 'Triste', B('69cabb863cb76208c01b1333463b3ed5')],
+  ['irritado', 'Irritado', B('fdcc0fdd3778b2c324ed36deda1f156e')]
+];
+
+/* ---------- Datas (hoje, semana de segunda a domingo) ---------- */
+const NOW = new Date();
+const WD = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
+const TODAY_IDX = (NOW.getDay() + 6) % 7;
+const WEEK = Array.from({ length: 7 }, (_, i) => {
+  const d = new Date(NOW); d.setDate(NOW.getDate() - TODAY_IDX + i);
+  return [WD[d.getDay()], d.getDate()];
+});
+const DATE_LABEL = (() => {
+  const s = NOW.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+  return s.charAt(0).toUpperCase() + s.slice(1);
+})();
+const pad = n => String(n).padStart(2, '0');
+const dk = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const fromKey = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const TODAY = dk(NOW);
+const ago = n => dk(addDays(NOW, -n));
+const weekOf = d => { const i = (d.getDay() + 6) % 7; return Array.from({ length: 7 }, (_, j) => addDays(d, j - i)); };
+const ddmm = d => `${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
+const mmss = t => `${pad(Math.floor(t / 60))}:${pad(Math.floor(t % 60))}`;
+const mins = t => { const m = /^(\d{1,2})h(\d{2})$/.exec(t); return m ? (+m[1]) * 60 + (+m[2]) : 0; };
+
+/* ---------- Tempo (HH:MM) ---------- */
+const toMin = t => { const [h, m] = String(t || '0:0').split(':').map(Number); return (h || 0) * 60 + (m || 0); };
+const toHHMM = m => { const x = ((m % 1440) + 1440) % 1440; return `${pad(Math.floor(x / 60))}:${pad(x % 60)}`; };
+const fmtH = t => { const m = toMin(t); return `${Math.floor(m / 60)}h${pad(m % 60)}`; };
+const nowHHMM = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const daysBetween = (a, b) => Math.round((fromKey(b) - fromKey(a)) / 864e5);
+let UID = 0;
+const uid = pfx => `${pfx}${Date.now().toString(36)}${(UID++).toString(36)}`;
+
+/* ---------- Jornada: ciclos com eventos ---------- */
+const EVT_TYPES = ['Consulta', 'Exame', 'Quimioterapia', 'Radioterapia', 'Internação'];
+const typeName = t => (t === 'radio' ? 'Radioterapia' : 'Quimioterapia');
+// Modelo de eventos de um ciclo (fictício): tipo, nome, dia do ciclo, horário, local, profissional, observação.
+const TPL = {
+  quimio: { len: 21, ev: [
+    ['Consulta', 'Consulta médica', 0, '09:30', 'Ambulatório de Oncologia Pediátrica, sala 3', 'Dra. Marina Costa, oncologista pediátrica', 'Avaliar como foi o ciclo anterior, ver os exames e liberar a próxima etapa.'],
+    ['Quimioterapia', 'Aplicação da quimioterapia', 1, '08:00', 'Hospital-dia, leito 12', 'Equipe de enfermagem', 'Vale levar um brinquedo e um lanche leve.'],
+    ['Exame', 'Exame de controle', 14, '07:30', 'Laboratório central, 2º andar', 'Equipe do laboratório', 'Hemograma para acompanhar as defesas do corpo entre os ciclos.'],
+    ['Consulta', 'Avaliação da equipe', 20, '14:00', 'Ambulatório de Oncologia Pediátrica', 'Equipe multiprofissional', 'Conversar sobre o ciclo, tirar dúvidas e combinar os próximos passos.']] },
+  radio: { len: 7, ev: [
+    ['Consulta', 'Consulta médica', 0, '09:30', 'Ambulatório de Oncologia Pediátrica, sala 3', 'Dra. Marina Costa, oncologista pediátrica', 'Avaliar a semana anterior e liberar a próxima etapa.'],
+    ['Radioterapia', 'Sessões de radioterapia', 1, '10:00', 'Setor de Radioterapia, subsolo', 'Dr. Paulo Mendes, radioterapeuta', 'Sessões de segunda a sexta. Cada uma leva poucos minutos.'],
+    ['Exame', 'Exame de controle', 4, '07:30', 'Laboratório central, 2º andar', 'Equipe do laboratório', 'Hemograma para acompanhar as defesas do corpo.'],
+    ['Consulta', 'Avaliação da equipe', 5, '14:00', 'Ambulatório de Oncologia Pediátrica', 'Equipe multiprofissional', 'Conversar sobre a semana e combinar os próximos passos.']] }
+};
+function mkCycle(type, start, done) {
+  return { id: uid('c'), type, events: TPL[type].ev.map((e, i) => ({
+    id: uid('e'), type: e[0], title: e[1], date: dk(addDays(start, e[2])), time: e[3], local: e[4], pro: e[5], note: e[6],
+    status: i < done ? 'concluido' : 'agendado', remind: true })) };
+}
+function mkCycles(type, total, cur, curStart, curDone) {
+  return Array.from({ length: total }, (_, i) => mkCycle(type, addDays(curStart, (i + 1 - cur) * TPL[type].len), i + 1 < cur ? 4 : i + 1 === cur ? curDone : 0));
+}
+const sortEv = evs => [...evs].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+const cycleStart = c => (c.events.length ? sortEv(c.events)[0].date : TODAY);
+const treatLabel = p => { const t = [...new Set(p.cycles.map(c => c.type))]; return !t.length ? 'Tratamento a configurar' : t.length > 1 ? 'Quimio e radioterapia' : typeName(t[0]); };
+
+/* ---------- Medicamentos: frequência e doses ---------- */
+const WEEKDAYS = [[1, 'S', 'Segunda'], [2, 'T', 'Terça'], [3, 'Q', 'Quarta'], [4, 'Q', 'Quinta'], [5, 'S', 'Sexta'], [6, 'S', 'Sábado'], [7, 'D', 'Domingo']];
+const WD_SHORT = ['', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'];
+// Horários agendados de um medicamento num dia (YYYY-MM-DD).
+function medTimes(m, k) {
+  if (m.mode === 'sos') return [];
+  if (m.mode === 'once') return m.onceDate === k ? [m.onceTime] : [];
+  if (k < m.start || (m.end && k > m.end)) return [];
+  const diff = daysBetween(m.start, k);
+  if (m.mode === 'interval') {
+    const f = toMin(m.first), step = Math.max(1, +m.every) * 60, out = [];
+    for (let t = f + Math.max(0, Math.ceil((diff * 1440 - f) / step)) * step; Math.floor(t / 1440) === diff; t += step) out.push(toHHMM(t));
+    return out;
+  }
+  if (m.mode === 'daily') return [...m.times];
+  if (m.mode === 'weekdays') return m.wdays.includes(((fromKey(k).getDay() + 6) % 7) + 1) ? [...m.times] : [];
+  if (m.mode === 'cycle') return diff % (+m.on + +m.off) < +m.on ? [...m.times] : [];
+  return [];
+}
+function dosesFor(p, k) {
+  return p.meds.flatMap(m => medTimes(m, k).map(t => ({ key: `med:${m.id}:${k}:${t}`, kind: 'medicacao', time: fmtH(t), sort: toMin(t), title: m.name, dose: m.dose, medId: m.id })))
+    .map(r => ({ ...r, done: !!p.done[r.key] })).sort((x, y) => x.sort - y.sort);
+}
+const allTaken = (p, k) => { const d = dosesFor(p, k); return d.length > 0 && d.every(x => x.done); };
+function medSummary(m) {
+  const n = (m.times || []).length;
+  switch (m.mode) {
+    case 'interval': return `a cada ${m.every} h`;
+    case 'daily': return n > 1 ? `${n} vezes ao dia` : `todo dia, ${fmtH(m.times[0])}`;
+    case 'weekdays': return m.wdays.map(d => WD_SHORT[d]).join(', ');
+    case 'sos': return 'quando necessário';
+    case 'once': return `dose única, ${ddmm(fromKey(m.onceDate))}`;
+    case 'cycle': return `${m.on} dias de uso, ${m.off} de pausa`;
+    default: return '';
+  }
+}
+// "A cada X horas": sugere a 1ª dose mais próxima do horário local (passos de 5 min)
+// que menos cai no período de sono, olhando as doses dos próximos 7 dias.
+const SUGGEST_DAYS = 7;
+// Dose exatamente na hora de dormir ou de acordar não interrompe o sono: só conta o que cai entre as duas.
+const asleepAt = (sleep, wake) => { const s = toMin(sleep), w = toMin(wake); return m => { const t = ((m % 1440) + 1440) % 1440; return s === w ? false : s > w ? t > s || t < w : t > s && t < w; }; };
+function sleepHits(every, sleep, wake, firstMin) {
+  const step = +every * 60, asleep = asleepAt(sleep, wake);
+  let hits = 0, n = 0;
+  for (let t = firstMin; t < firstMin + SUGGEST_DAYS * 1440; t += step) { n++; if (asleep(t)) hits++; }
+  return { hits, n };
+}
+function suggestFirst(every, sleep, wake, startKey) {
+  const step = +every * 60;
+  if (!(step >= 60 && step <= 1440) || !sleep || !wake) return null;
+  const fromNow = !startKey || startKey <= TODAY;
+  const day = fromNow ? TODAY : startKey;
+  const base = fromNow ? Math.ceil(toMin(nowHHMM()) / 5) * 5 : toMin(wake);
+  let best = null;
+  for (let f = base; f < base + step; f += 5) {
+    const r = sleepHits(every, sleep, wake, f);
+    if (!best || r.hits < best.hits) best = { f, ...r };
+  }
+  return { date: dk(addDays(fromKey(day), Math.floor(best.f / 1440))), time: toHHMM(best.f), hits: best.hits, n: best.n, base: toHHMM(base), fromNow };
+}
+const nextFrom = (first, every) => { const step = Math.max(1, +every || 1) * 60, out = []; for (let t = toMin(first); t < toMin(first) + 1440; t += step) out.push(toHHMM(t)); return out; };
+const dayWord = k => (k === TODAY ? 'Hoje' : k === dk(addDays(NOW, 1)) ? 'Amanhã' : fmtShort(fromKey(k)));
+const firstDayTimes = (every, first) => { const out = []; const step = Math.max(1, +every || 1) * 60; for (let t = toMin(first); t < toMin(first) + 1440; t += step) out.push(toHHMM(t)); return out.sort((a, b) => toMin(a) - toMin(b)); };
+
+/* ---------- Estado global mockado: 1 paciente ativo por vez ---------- */
+function seedDone(p, skip) {
+  const done = {};
+  for (let i = 1; i <= 6; i++) dosesFor({ ...p, done: {} }, ago(i)).forEach((d, j) => { if (!(i === skip && j === 0)) done[d.key] = true; });
+  const today = dosesFor({ ...p, done: {} }, TODAY);
+  if (today[0]) done[today[0].key] = true;
+  return done;
+}
+const LUCAS = {
+  id: 'lucas', name: 'Lucas', art: 'o', age: 6, diagnosis: 'Leucemia linfoide aguda, protocolo de quimioterapia em 10 ciclos',
+  treatment: { current: 2 },
+  cycles: mkCycles('quimio', 10, 2, addDays(NOW, -1), 1),
+  meds: [
+    { id: 'ondan', name: 'Ondansetrona', dose: '4 mg', mode: 'interval', every: 12, first: '08:00', sleep: '22:00', wake: '06:00', start: ago(10), end: null, reminder: true },
+    { id: 'poli', name: 'Polivitamínico', dose: '5 ml', mode: 'daily', times: ['12:00'], start: ago(30), end: null, reminder: true },
+    { id: 'vitd', name: 'Vitamina D', dose: '2 gotas', mode: 'weekdays', wdays: [1, 3, 5], times: ['09:00'], start: ago(30), end: null, reminder: true },
+    { id: 'dipi', name: 'Dipirona', dose: '250 mg', mode: 'sos', instruction: 'Se tiver dor, conforme a orientação da equipe.', minHours: 6, start: ago(10), end: null, reminder: false }
+  ],
+  sosLog: [{ id: 'sos1', medId: 'dipi', date: ago(1), time: '15:20' }],
+  appts: [
+    { id: 'exame', time: '9h00', title: 'Exame de sangue' },
+    { id: 'nutri', time: '16h00', title: 'Nutricionista' }
+  ],
+  done: {}
+};
+LUCAS.done = { ...seedDone(LUCAS, 2), 'appt:exame': true };
+const HELENA = {
+  id: 'helena', name: 'Helena', art: 'a', age: 9, diagnosis: 'Tumor cerebral, radioterapia em 6 ciclos',
+  treatment: { current: 4 },
+  cycles: mkCycles('radio', 6, 4, addDays(NOW, -3), 2),
+  meds: [
+    { id: 'ondan', name: 'Ondansetrona', dose: '4 mg', mode: 'interval', every: 8, first: '07:00', sleep: '22:00', wake: '06:00', start: ago(20), end: null, reminder: true }
+  ],
+  sosLog: [],
+  appts: [{ id: 'psico', time: '15h30', title: 'Psicóloga' }],
+  done: {}
+};
+HELENA.done = seedDone(HELENA, 0);
+
+const INITIAL = {
+  caregiver: { first: 'Ana', full: 'Ana Sousa' },
+  activeId: 'lucas',
+  diaryWho: 'me',
+  medDate: TODAY,
+  patients: { lucas: LUCAS, helena: HELENA },
+  diaryDate: TODAY,
+  // Registros por dia. "me:<data>" é do cuidador (vale para qualquer paciente); "<paciente>:<data>" é da criança.
+  diary: {
+    [`me:${ago(0)}`]: { mood: null, chips: ['Exaustão física'] },
+    [`me:${ago(1)}`]: { mood: 'cansado', chips: ['Exaustão física', 'Insônia', 'Pedi ajuda'], note: 'O Lucas acordou várias vezes com enjoo. Dormi pouco e senti o corpo pesado o dia todo. Liguei para minha irmã e ela vem ficar com ele amanhã à tarde.' },
+    [`me:${ago(3)}`]: { mood: 'calmo', chips: ['Comi bem', 'Conversei com alguém'], note: 'Dia mais leve. Tomamos café com calma e conversei com a enfermeira sobre o próximo ciclo. Saí da conversa mais tranquila.' },
+    [`lucas:${ago(0)}`]: { mood: 'cansado', chips: ['Aceitou líquidos'] },
+    [`lucas:${ago(1)}`]: { mood: 'sonolento', chips: ['Enjoo', 'Comeu em pequenas porções', 'Sono agitado'], note: 'Enjoou depois do almoço. Aceitou picolé de fruta e água de coco em pequenos goles.' },
+    [`lucas:${ago(2)}`]: { mood: 'feliz', chips: ['Comeu bem', 'Sono tranquilo', 'Banho/higiene ok'], note: 'Brincou de massinha a tarde toda e pediu macarrão no jantar.' },
+    [`me:${ago(8)}`]: { mood: 'triste', chips: ['Choro fácil', 'Conversei com alguém'] },
+    [`me:${ago(12)}`]: { mood: 'calmo', chips: ['Descansei um pouco', 'Fiz algo que gosto'] },
+    [`me:${ago(17)}`]: { mood: 'cansado', chips: ['Estresse', 'Comi com pressa'] },
+    [`me:${ago(24)}`]: { mood: 'animado', chips: ['Tomei um tempo só meu'] },
+    [`lucas:${ago(7)}`]: { mood: 'feliz', chips: ['Comeu bem', 'Sono tranquilo'] },
+    [`lucas:${ago(10)}`]: { mood: 'cansado', chips: ['Fadiga', 'Falta de apetite'] },
+    [`lucas:${ago(15)}`]: { mood: 'animado', chips: ['Aceitou líquidos', 'Higiene oral feita'] },
+    [`lucas:${ago(22)}`]: { mood: 'sonolento', chips: ['Enjoo', 'Sono agitado'] },
+    [`helena:${ago(1)}`]: { mood: 'animado', chips: ['Comeu bem', 'Sono tranquilo'], note: 'Saiu animada da sessão e contou tudo para a avó.' }
+  },
+  group: [
+    { id: 'ana', name: 'Ana Sousa', relation: 'Mãe', perm: 'edit', contact: 'ana.sousa@email.com', self: true },
+    { id: 'fran', name: 'Francisco Lima', relation: 'Pai', perm: 'edit', contact: '(85) 99999-0000' },
+    { id: 'maria', name: 'Maria Alves', relation: 'Avó', perm: 'view', contact: 'maria.alves@email.com', pending: true }
+  ]
+};
+
+const DIARY = {
+  me: [
+    { title: 'Alimentação', sub: 'Refeições e hidratação', chips: ['Comi bem', 'Comi mal', 'Pulei refeição', 'Pouco apetite', 'Bebi pouca água', 'Bebi bastante água', 'Comi com pressa'] },
+    { title: 'Sinais de sobrecarga', sub: 'Como o cuidado está pesando em você', chips: ['Estresse', 'Ansiedade', 'Exaustão física', 'Insônia', 'Choro fácil', 'Falta de concentração', 'Tensão muscular'] },
+    { title: 'Cuidado com quem cuida', sub: 'Pequenos gestos que fazem diferença', chips: ['Cuidei de mim', 'Pedi ajuda', 'Descansei um pouco', 'Conversei com alguém', 'Fiz algo que gosto', 'Tomei um tempo só meu'] }
+  ],
+  child: [
+    { title: 'Alimentação', sub: 'Refeições e hidratação', chips: ['Comeu bem', 'Comeu mal', 'Aceitou líquidos', 'Recusou comida', 'Náusea ao comer', 'Comeu em pequenas porções', 'Bebeu pouca água', 'Bebeu bastante água'] },
+    { title: 'Sinais e sintomas', sub: 'Mudanças percebidas ao longo do dia', chips: ['Febre', 'Enjoo', 'Dor no corpo', 'Fadiga', 'Falta de apetite', 'Aftas/mucosite', 'Manchas na pele', 'Alteração intestinal'] },
+    { title: 'Cuidados diários', sub: 'Pequenos cuidados que fazem diferença', chips: ['Sono tranquilo', 'Sono agitado', 'Higiene oral feita', 'Banho/higiene ok', 'Hidratação reforçada', 'Curativo/cateter verificado'] }
+  ]
+};
+const entryKey = (s, who, date) => `${who === 'me' ? 'me' : s.activeId}:${date}`;
+const hasEntry = e => !!(e && (e.mood || e.chips.length || (e.note || '').trim()));
+
+const fmtShort = d => { const w = d.toLocaleDateString('pt-BR', { weekday: 'long' }).split('-')[0]; return `${w.charAt(0).toUpperCase() + w.slice(1)}, ${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`; };
+
+// Conteúdos (texto próprio do protótipo). Linhas que começam com "## " viram subtítulos.
+const CONTENT = [
+  { id: 'colagem', tone: 'lime', cat: 'Atividades', title: 'Colagem de fotos juntos', desc: 'Que tal escolher uma posição confortável e fazer uma pausa?', kind: 'audio', dur: 180, body: [
+    'Olá. Que bom que vocês estão juntos agora. No meio de uma rotina que pede tanto cuidado, exames e horários, separar um tempo para criar algo lado a lado é um presente precioso.',
+    'A proposta não é fazer algo perfeito nem seguir regras. É um espaço leve para olhar boas memórias, inventar histórias e montar uma colagem juntos. Escolham um cantinho confortável e deixem por perto o que tiverem: fotos impressas, recortes de revistas, papel colorido, cola, tesoura sem ponta, lápis ou até fotos no celular.',
+    'Para começar, olhem juntos as imagens que separaram. Escolham as que trazem um sorriso, uma lembrança gostosa ou que chamam a atenção pelas cores. Conversem sem pressa: o que cada foto lembra, quem estava lá, o que vocês mais gostam nela.',
+    'Agora, montem a história de vocês no papel. Misturem fotos com desenhos, palavras e recortes que representem o que gostam de fazer juntos, lugares que querem visitar e sonhos que compartilham.',
+    'Deixem a imaginação guiar as mãos. Não existe certo ou errado. Se quiserem, deem um título para a obra ou escrevam uma mensagem no cantinho da folha.',
+    'Quando a colagem estiver pronta, olhem o resultado com carinho e guardem em um lugar especial. Sempre que precisarem de um respiro leve e criativo, esta atividade estará aqui esperando por vocês.'] },
+  { id: 'respirar', tone: 'lilac', cat: 'Bem-estar', title: 'Parar e respirar', desc: 'Três minutos para desacelerar onde você estiver.', kind: 'audio', dur: 180, body: [
+    'Este é um momento só seu. Pode ser na cadeira do hospital, no carro ou na cozinha de casa. Não precisa ir a lugar nenhum.',
+    'Apoie os pés no chão e deixe os ombros descerem um pouco. Se for confortável, feche os olhos ou apenas baixe o olhar.',
+    'Inspire pelo nariz contando até quatro. Segure o ar por um instante. Solte devagar pela boca, contando até seis, como se soprasse uma vela sem apagá-la.',
+    'Repita mais algumas vezes, no seu ritmo. Se a mente correr para a lista de tarefas, tudo bem. Perceba e volte, com gentileza, para a respiração.',
+    'Agora note três coisas ao seu redor: um som, uma cor, uma sensação no corpo. Você está aqui, neste momento, e isso basta.',
+    'Antes de voltar, agradeça a você por esta pausa. Cuidar de quem cuida também faz parte do tratamento.'] },
+  { id: 'alimentacao', tone: 'blue', cat: 'Tratamento', title: 'Comer bem durante a quimio', desc: 'Pequenas estratégias para os dias de pouco apetite.', kind: 'audio', dur: 240, body: [
+    '## Por que o apetite muda',
+    'Durante a quimioterapia, é comum a criança sentir enjoo, ter feridinhas na boca ou estranhar o gosto dos alimentos. O apetite pode variar muito de um dia para o outro, e isso não é culpa de ninguém.',
+    '## Pequenas porções, mais vezes',
+    'Em vez de três refeições grandes, ofereça porções pequenas a cada duas ou três horas. Um prato menor também parece menos desafiador.',
+    '## Quando há enjoo',
+    'Alimentos frios ou em temperatura ambiente costumam ter menos cheiro e caem melhor. Frutas geladas, picolés de fruta e bolachas simples são boas opções entre as refeições.',
+    '## Hidratação em goles',
+    'Água, água de coco e sucos naturais em pequenos goles ao longo do dia ajudam mais do que um copo grande de uma vez.',
+    '## Segurança dos alimentos',
+    'Prefira alimentos bem cozidos, lave bem frutas e verduras e evite comidas cruas ou malpassadas, porque as defesas do corpo podem estar mais baixas.',
+    '## Combine com a equipe',
+    'Cada tratamento é único. Leve suas dúvidas para a nutricionista e siga sempre as orientações da equipe que acompanha a criança.'] },
+  { id: 'passo', tone: 'peach', cat: 'Reflexões', title: 'Um passo por vez', desc: 'Sobre cuidar sem precisar dar conta de tudo.', kind: 'audio', dur: 150, body: [
+    'Tem dias em que a lista não acaba: remédio, exame, escola, casa, trabalho. E no fim ainda fica a sensação de que faltou alguma coisa.',
+    'Talvez ajude olhar para o dia em partes menores. Não o mês inteiro, não o tratamento inteiro. Só o próximo passo: o próximo remédio, a próxima refeição, o próximo abraço.',
+    'Pedir ajuda não é sinal de fraqueza. É um jeito de continuar cuidando por mais tempo. Quem está por perto muitas vezes quer ajudar e só espera saber como.',
+    'Hoje, escolha uma coisa pequena que dependa só de você e que faça bem. Um banho sem pressa, uma música, uma mensagem para alguém querido. Isso também conta.'] },
+  { id: 'pintando', tone: 'lime', cat: 'Atividades', title: 'Pintando memórias', desc: 'Desenhar lado a lado, sem regras e sem pressa.', kind: 'audio', dur: 240, body: [
+    'Separem folhas, lápis de cor, giz de cera ou canetinhas. Se a criança estiver cansada, um caderno apoiado na cama já resolve.',
+    'Escolham juntos uma memória boa: uma viagem, um aniversário, um dia no parque. Cada um desenha a sua versão dessa lembrança.',
+    'Enquanto desenham, contem o que estão lembrando. Que cheiro tinha? Quem estava junto? O que fez vocês rirem?',
+    'No final, troquem os desenhos e encontrem um detalhe que o outro lembrou e você tinha esquecido.',
+    'Se quiserem, guardem os desenhos numa pasta. Com o tempo, ela vira um álbum de memórias boas feito por vocês dois.'] },
+  { id: 'ciclos', tone: 'blue', cat: 'Tratamento', title: 'Entendendo os ciclos', desc: 'O que acontece em cada etapa e por que existem as pausas.', kind: 'audio', dur: 210, body: [
+    '## O que é um ciclo',
+    'O tratamento costuma ser organizado em ciclos: um período de aplicação seguido de um período de descanso, para o corpo se recuperar antes da próxima etapa.',
+    '## Por que existem as pausas',
+    'As pausas permitem que as células saudáveis se recuperem. Por isso, os exames de controle entre um ciclo e outro são tão importantes: eles mostram se o corpo está pronto para seguir.',
+    '## Quando um ciclo é adiado',
+    'Às vezes a equipe decide esperar alguns dias antes do próximo ciclo. Isso é comum e faz parte do cuidado. Não significa que o tratamento deu errado.',
+    '## Acompanhe na Jornada',
+    'Na aba Jornada, você vê cada ciclo, as etapas já feitas e as próximas. Abra os detalhes de cada etapa para ver data, local e quem vai atender.'] }
+];
+const HOME_CONTENT = ['colagem', 'respirar', 'alimentacao', 'passo'];
+const TONE = {
+  lime: { bg: 'var(--block-lime)', ink: 'var(--ink)', soft: 'var(--block-lime-soft)', icon: 'atividades' },
+  lilac: { bg: 'var(--block-lilac)', ink: 'var(--ink-purple)', soft: 'var(--tint-lilac)', icon: 'bem-estar' },
+  blue: { bg: 'var(--block-blue)', ink: 'var(--ink)', soft: 'var(--tint-blue)', icon: 'tratamento' },
+  peach: { bg: 'var(--tint-peach)', ink: 'var(--ink)', soft: 'var(--tint-peach)', icon: 'registrar' }
+};
+const TIRED = ['Exaustão física', 'Insônia', 'Estresse'];
+function careInsight(s) {
+  let n = 0;
+  for (let i = 0; i < 7; i++) { const e = s.diary[`me:${ago(i)}`]; if (e && (['cansado', 'sonolento'].includes(e.mood) || e.chips.some(c => TIRED.includes(c)))) n++; }
+  const go = ['diario', { who: 'me', date: TODAY }];
+  if (n >= 2) return { title: 'Seus dias pedem mais pausas', body: 'Nos últimos registros, você tem mencionado cansaço com frequência.', action: 'Escrever sobre isso', go: ['notas', { who: 'me', date: TODAY }] };
+  if (!hasEntry(s.diary[`me:${TODAY}`])) return { title: 'Como você está hoje?', body: 'Você ainda não registrou o seu dia. Um minuto já ajuda a perceber como anda.', action: 'Registrar agora', go };
+  return { title: 'Obrigado por cuidar de você também', body: 'Seu diário desta semana está em dia. Siga no seu ritmo.', action: 'Ver diário', go };
+}
+
+function reducer(s, a) {
+  const p = s.patients[s.activeId];
+  const put = np => ({ ...s, patients: { ...s.patients, [np.id]: np } });
+  const mapCycle = (n, fn) => put({ ...p, cycles: p.cycles.map((c, i) => (i === n - 1 ? fn(c) : c)) });
+  switch (a.type) {
+    case 'toggleDone': {
+      if (a.key.startsWith('evt:')) { const [, c, id] = a.key.split(':'); return reducer(s, { type: 'evtToggle', cycle: +c, id }); }
+      return put({ ...p, done: { ...p.done, [a.key]: !p.done[a.key] } });
+    }
+    case 'evtToggle': return mapCycle(a.cycle, c => ({ ...c, events: c.events.map(e => (e.id === a.id ? { ...e, status: e.status === 'concluido' ? 'agendado' : 'concluido' } : e)) }));
+    case 'evtSave': return mapCycle(a.cycle, c => ({ ...c, events: c.events.some(e => e.id === a.evt.id) ? c.events.map(e => (e.id === a.evt.id ? a.evt : e)) : [...c.events, a.evt] }));
+    case 'evtDelete': return mapCycle(a.cycle, c => ({ ...c, events: c.events.filter(e => e.id !== a.id) }));
+    case 'cycleType': return mapCycle(a.cycle, c => ({ ...c, type: a.ctype }));
+    case 'cycleAdd': {
+      const last = p.cycles[p.cycles.length - 1];
+      const type = a.ctype || (last ? last.type : 'quimio');
+      const start = last ? addDays(fromKey(cycleStart(last)), TPL[last.type].len) : NOW;
+      return put({ ...p, cycles: [...p.cycles, mkCycle(type, start, 0)] });
+    }
+    case 'cycleRemove': return put({ ...p, cycles: p.cycles.filter((_, i) => i !== a.cycle - 1) });
+    case 'cycleAdvance': return put({ ...p, treatment: { ...p.treatment, current: p.treatment.current + 1 } });
+    case 'setMedDate': return { ...s, medDate: a.date };
+    case 'medSave': return put({ ...p, meds: p.meds.some(m => m.id === a.med.id) ? p.meds.map(m => (m.id === a.med.id ? a.med : m)) : [...p.meds, a.med] });
+    case 'medDelete': return put({ ...p, meds: p.meds.filter(m => m.id !== a.id) });
+    case 'sosLog': return put({ ...p, sosLog: [...p.sosLog, { id: uid('s'), medId: a.medId, date: a.date, time: a.time }] });
+    case 'sosUndo': return put({ ...p, sosLog: p.sosLog.filter(l => l.id !== a.id) });
+    case 'setActive': return { ...s, activeId: a.id };
+    case 'patientSave': return { ...s, patients: { ...s.patients, [a.patient.id]: a.patient } };
+    case 'patientDelete': {
+      const rest = { ...s.patients }; delete rest[a.id];
+      const diary = Object.fromEntries(Object.entries(s.diary).filter(([k]) => !k.startsWith(a.id + ':')));
+      return { ...s, patients: rest, diary, activeId: s.activeId === a.id ? Object.keys(rest)[0] : s.activeId };
+    }
+    case 'carerSave': {
+      const group = s.group.some(g => g.id === a.carer.id) ? s.group.map(g => (g.id === a.carer.id ? a.carer : g)) : [...s.group, a.carer];
+      const caregiver = a.carer.self ? { full: a.carer.name, first: a.carer.name.split(/\s+/)[0] } : s.caregiver;
+      return { ...s, group, caregiver };
+    }
+    case 'carerDelete': return { ...s, group: s.group.filter(g => g.id !== a.id) };
+    case 'doneMany': {
+      let np = { ...p, done: { ...p.done } };
+      a.keys.forEach(k => {
+        if (!k.startsWith('evt:')) { np.done[k] = true; return; }
+        const [, c, id] = k.split(':');
+        np = { ...np, cycles: np.cycles.map((cy, i) => (i === +c - 1 ? { ...cy, events: cy.events.map(e => (e.id === id ? { ...e, status: 'concluido' } : e)) } : cy)) };
+      });
+      return put(np);
+    }
+    case 'setWho': return { ...s, diaryWho: a.who };
+    case 'setDate': return { ...s, diaryDate: a.date };
+    case 'note': {
+      const e = s.diary[a.key] || { mood: null, chips: [] };
+      return { ...s, diary: { ...s.diary, [a.key]: { ...e, note: a.text } } };
+    }
+    case 'mood': {
+      const e = s.diary[a.key] || { mood: null, chips: [] };
+      return { ...s, diary: { ...s.diary, [a.key]: { ...e, mood: e.mood === a.mood ? null : a.mood } } };
+    }
+    case 'chip': {
+      const e = s.diary[a.key] || { mood: null, chips: [] };
+      const chips = e.chips.includes(a.chip) ? e.chips.filter(c => c !== a.chip) : [...e.chips, a.chip];
+      return { ...s, diary: { ...s.diary, [a.key]: { ...e, chips } } };
+    }
+    default: return s;
+  }
+}
+
+const dof = p => (p.art === 'a' ? 'da' : 'do');
+const plabel = p => `${p.name} · ${p.age} anos`;
+function reminders(p) {
+  const evs = p.cycles.flatMap((c, i) => c.events.filter(e => e.date === TODAY).map(e => ({ key: `evt:${i + 1}:${e.id}`, kind: 'compromisso', time: fmtH(e.time), sort: toMin(e.time), title: e.title, done: e.status === 'concluido' })));
+  const appts = p.appts.map(a => ({ key: `appt:${a.id}`, kind: 'compromisso', time: a.time, sort: mins(a.time), title: a.title, done: !!p.done[`appt:${a.id}`] }));
+  return [...dosesFor(p, TODAY), ...evs, ...appts].sort((x, y) => x.sort - y.sort);
+}
+
+const Store = createContext(null);
+const useStore = () => useContext(Store);
+
+/* ---------- Peças compartilhadas ---------- */
+const TABS = [['inicio', 'Início'], ['diario', 'Diário'], ['jornada', 'Jornada'], ['medicamento', 'Medicamento'], ['perfil', 'Perfil']];
+
+// Envolve componentes do DS cujos links/botões não expõem onClick.
+function Tap({ onTap, sel = 'a', className, children }) {
+  return html`<div className=${className} onClick=${e => { const t = e.target.closest(sel); if (t && e.currentTarget.contains(t)) { e.preventDefault(); onTap(t, e); } }}>${children}</div>`;
+}
+
+// Carrossel lateral: toque nativo, arraste com o mouse e setas do teclado.
+function Rail({ eq, label, role, children }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current; if (!el) return;
+    let down = false, moved = false, x0 = 0, l0 = 0;
+    const block = e => { e.stopPropagation(); e.preventDefault(); };
+    const pd = e => { if (e.pointerType !== 'mouse' || e.button !== 0) return; down = true; moved = false; x0 = e.clientX; l0 = el.scrollLeft; };
+    const pm = e => {
+      if (!down) return;
+      const dx = e.clientX - x0;
+      if (!moved && Math.abs(dx) > 5) { moved = true; el.classList.add('is-drag'); }
+      if (moved) el.scrollLeft = l0 - dx;
+    };
+    const pu = () => {
+      if (!down) return; down = false;
+      if (moved) { el.classList.remove('is-drag'); el.addEventListener('click', block, true); setTimeout(() => el.removeEventListener('click', block, true), 0); }
+    };
+    const kd = e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      el.scrollBy({ left: (e.key === 'ArrowRight' ? 1 : -1) * 170, behavior: 'smooth' });
+    };
+    el.addEventListener('pointerdown', pd); window.addEventListener('pointermove', pm); window.addEventListener('pointerup', pu); el.addEventListener('keydown', kd);
+    return () => { el.removeEventListener('pointerdown', pd); window.removeEventListener('pointermove', pm); window.removeEventListener('pointerup', pu); el.removeEventListener('keydown', kd); };
+  }, []);
+  return html`<div ref=${ref} className=${'rail' + (eq ? ' rail--eq' : '')} tabIndex="0" role=${role || 'region'} aria-label=${label}>${children}</div>`;
+}
+
+// Mantém um elemento montado enquanto ele anima a saída.
+function useExit(value, ms = 220) {
+  const [shown, setShown] = useState(value);
+  const [leaving, setLeaving] = useState(false);
+  useEffect(() => {
+    if (value) { setShown(value); setLeaving(false); return; }
+    if (!shown) return;
+    setLeaving(true);
+    const t = setTimeout(() => { setShown(null); setLeaving(false); }, ms);
+    return () => clearTimeout(t);
+  }, [value]);
+  return [value || shown, !value && leaving];
+}
+const GENTLE = 'Faltam alguns detalhes. Os campos marcados mostram o que completar.';
+// Leva a pessoa até o primeiro campo que precisa de atenção.
+const focusFirstError = () => requestAnimationFrame(() => {
+  const el = document.querySelector('.screen .has-error input, .screen .ferr');
+  if (!el) return;
+  if (el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  if (el.tagName === 'INPUT') el.focus({ preventScroll: true });
+});
+const ERR_ALIAS = { durDays: 'end', onceDate: 'once', onceTime: 'once', on: 'cycle', off: 'cycle', other: 'other' };
+const omit = (o, k) => { const { [k]: _, ...r } = o; return r; };
+
+function BackBtn() {
+  const { back } = useStore();
+  return html`<button type="button" className="hdr__icon" aria-label="Voltar" onClick=${back}><${C.Icon} name="voltar" size=${24} /></button>`;
+}
+
+function Header({ title, action, mascot, mascotClass, hero, children }) {
+  return html`<${C.HeaderWave} className=${'hdr' + (hero ? ' hdr--hero' : '')}>
+    ${title && html`<div className="hdr__bar"><span><${BackBtn} /></span><h1 className="hdr__title">${title}</h1><span>${action || null}</span></div>`}
+    ${children}
+    ${mascot && html`<img className=${'hdr__mascot ' + mascotClass} src=${mascot} alt="" />`}
+  </${C.HeaderWave}>`;
+}
+
+function Reminder({ r, onToggle }) {
+  const { dispatch } = useStore();
+  const { toast, pulse, setPulse } = useStore();
+  const def = () => { dispatch({ type: 'toggleDone', key: r.key }); if (!r.done) setPulse(r.key); toast(r.done ? `${r.title}: registro desfeito.` : `${r.title}: feito. Mais um cuidado cumprido.`); };
+  return html`<${Tap} className=${pulse === r.key ? 'pulse' : ''} sel=".cu-check" onTap=${() => (onToggle ? onToggle(r) : def())}>
+    <${C.ReminderCard} time=${r.time} kind=${r.kind} title=${r.title} dose=${r.dose} done=${r.done} />
+  </${Tap}>`;
+}
+
+function Section({ title, eyebrow, subtitle, link, onLink, children }) {
+  const head = html`<${C.SectionHeader} title=${title} eyebrow=${eyebrow} subtitle=${subtitle} linkLabel=${link} />`;
+  return html`<section className="sec">
+    ${onLink ? html`<${Tap} onTap=${onLink}>${head}</${Tap}>` : head}
+    ${children}
+  </section>`;
+}
+
+
+/* ---------- Tela 1: Início ---------- */
+function Inicio() {
+  const { state, nav, openSheet } = useStore();
+  const p = state.patients[state.activeId];
+  const rem = reminders(p);
+  const pending = rem.filter(r => !r.done).length;
+  const ins = careInsight(state);
+  return html`<${F}>
+  <${Header} hero mascot=${ART.home} mascotClass="m-home">
+    <button type="button" className="pswitch" aria-label=${`Paciente ativo: ${p.name}. Trocar paciente`} onClick=${() => openSheet({ kind: 'switch' })}>
+      <span className="pswitch__av" aria-hidden="true">${initials(p.name)}</span>
+      <span className="pswitch__txt"><small>Acompanhando</small><b>${p.name}</b></span>
+      <${C.Icon} name="abaixo" size=${20} />
+    </button>
+    <p className="hdr__date">${DATE_LABEL}</p>
+    <h1 className="hdr__hero">Olá, ${state.caregiver.first}</h1>
+    <p className="hdr__lead">Como vocês estão hoje?</p>
+    <div className="hdr__cta"><${C.Button} variant="header" icon="diario" onClick=${() => nav('diario', { who: 'me', date: TODAY })}>Diário</${C.Button}></div>
+  </${Header}>
+  <main className="body">
+    <${Section} eyebrow="Para hoje" title="Lembretes" link="ver todos" onLink=${() => nav('lembretes')}>
+      <p className="sec__note">${!rem.length ? `Nada previsto para hoje. Cadastre medicamentos e eventos ${dof(p)} ${p.name} para ver os lembretes aqui.` : pending ? `${pending} ${pending > 1 ? 'cuidados previstos' : 'cuidado previsto'} até o fim do dia` : 'Tudo certo por hoje. Hora de descansar.'}</p>
+      ${rem.length > 0 && html`<${Rail} eq label="Lembretes de hoje">${rem.map(r => html`<${Reminder} key=${r.key} r=${r} />`)}</${Rail}>`}
+    </${Section}>
+    <${Section} title="Meu conteúdo" link="ver todos" onLink=${() => nav('conteudos')}>
+      <${Rail} eq label="Conteúdos">
+        ${HOME_CONTENT.map(id => CONTENT.find(c => c.id === id)).map(c => html`<${Tap} key=${c.id} className="tap" sel="article" onTap=${() => nav('conteudo-' + c.id)}>
+          <${C.ContentCard} tone=${c.tone} eyebrow=${c.cat} title=${c.title} />
+        </${Tap}>`)}
+      </${Rail}>
+    </${Section}>
+    <${Tap} className="tap" sel="article" onTap=${() => nav(...ins.go)}>
+      <${C.InsightCard} title=${ins.title} actionLabel=${ins.action}>${ins.body}</${C.InsightCard}>
+    </${Tap}>
+    <${Section} title=${`Jornada ${dof(p)} ${p.name}`}>
+      ${p.cycles.length ? html`<${Tap} className="tap" sel="article" onTap=${() => nav('jornada')}>
+        <${C.JourneyCard} cycle=${Math.min(p.treatment.current, p.cycles.length)} total=${p.cycles.length} />
+      </${Tap}>` : html`<div className="emptycard">
+        <p className="emptycard__t">A jornada ainda não foi configurada.</p>
+        <p className="emptycard__b">Crie o primeiro ciclo para acompanhar consultas, exames e aplicações ${dof(p)} ${p.name}.</p>
+        <${C.Button} variant="card" icon="calendario-adicionar" onClick=${() => nav('jornada')}>Configurar jornada</${C.Button}>
+      </div>`}
+    </${Section}>
+  </main></${F}>`;
+}
+
+/* ---------- Calendários (Diário e Medicamentos) ---------- */
+// Régua do DS + navegação: o componente só desenha; aqui ele ganha toque, teclado e indicador.
+function WeekStrip({ date, onPick, mark, markLabel, allowFuture }) {
+  const ref = useRef(null);
+  const sel = fromKey(date);
+  const week = weekOf(sel);
+  const ti = week.findIndex(d => dk(d) === TODAY);
+  useEffect(() => {
+    const root = ref.current; if (!root) return;
+    root.querySelectorAll('.cu-dates__day').forEach((el, i) => {
+      const d = week[i], k = dk(d), off = !allowFuture && k > TODAY, has = mark(k);
+      el.classList.toggle('is-sel', k === date);
+      el.classList.toggle('has-entry', has);
+      el.classList.toggle('is-future', off);
+      el.setAttribute('role', 'button');
+      el.tabIndex = off ? -1 : 0;
+      el.setAttribute('aria-pressed', String(k === date));
+      el.setAttribute('aria-disabled', String(off));
+      el.setAttribute('aria-label', `${fmtShort(d)}${k === TODAY ? ', hoje' : ''}${has ? ', ' + markLabel : ''}`);
+    });
+    const navs = root.querySelectorAll('.cu-dates__nav');
+    if (navs[1]) navs[1].disabled = !allowFuture && dk(week[6]) >= TODAY;
+  });
+  const act = t => {
+    if (t.classList.contains('cu-dates__nav')) {
+      const k = dk(addDays(sel, t.getAttribute('aria-label') === 'Semana anterior' ? -7 : 7));
+      onPick(!allowFuture && k > TODAY ? TODAY : k); return;
+    }
+    const k = dk(week[[...ref.current.querySelectorAll('.cu-dates__day')].indexOf(t)]);
+    if (allowFuture || k <= TODAY) onPick(k);
+  };
+  return html`<div ref=${ref} className="dates"
+    onClick=${e => { const t = e.target.closest('.cu-dates__day, .cu-dates__nav'); if (t) act(t); }}
+    onKeyDown=${e => { const t = e.target.closest('.cu-dates__day'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); act(t); } }}>
+    <${C.DateStrip} days=${week.map(d => [WD[d.getDay()], d.getDate()])} today=${ti} />
+  </div>`;
+}
+
+// Calendário mensal: abre pelo ícone de calendário do topo.
+const WD_HEAD = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
+function MonthCal({ date, onPick, mark, markLabel, footNoun, allowFuture }) {
+  const sel = fromKey(date);
+  const [view, setView] = useState(() => new Date(sel.getFullYear(), sel.getMonth(), 1));
+  const y = view.getFullYear(), m = view.getMonth();
+  const lead = (new Date(y, m, 1).getDay() + 6) % 7, n = new Date(y, m + 1, 0).getDate();
+  const days = Array.from({ length: n }, (_, i) => new Date(y, m, i + 1));
+  const canNext = allowFuture || dk(new Date(y, m + 1, 1)) <= TODAY;
+  const t = view.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+  const marked = days.filter(d => mark(dk(d))).length;
+  return html`<div className="mcal">
+    <div className="mcal__head">
+      <button type="button" className="hdr__icon" aria-label="Mês anterior" onClick=${() => setView(new Date(y, m - 1, 1))}><${C.Icon} name="left" size=${22} /></button>
+      <p className="mcal__title" aria-live="polite">${t.charAt(0).toUpperCase() + t.slice(1)}</p>
+      <button type="button" className="hdr__icon" aria-label="Próximo mês" disabled=${!canNext} onClick=${() => setView(new Date(y, m + 1, 1))}><${C.Icon} name="right" size=${22} /></button>
+    </div>
+    <div className="mcal__grid">
+      ${WD_HEAD.map((w, i) => html`<span key=${'w' + i} className="mcal__wd" aria-hidden="true">${w}</span>`)}
+      ${Array.from({ length: lead }, (_, i) => html`<span key=${'b' + i}></span>`)}
+      ${days.map(d => {
+        const k = dk(d), has = mark(k);
+        const cls = 'mcal__day' + (k === TODAY ? ' is-today' : '') + (k === date ? ' is-sel' : '') + (has ? ' has-entry' : '');
+        return html`<button key=${k} type="button" className=${cls} disabled=${!allowFuture && k > TODAY} aria-pressed=${k === date}
+          aria-label=${`${fmtShort(d)}${k === TODAY ? ', hoje' : ''}${has ? ', ' + markLabel : ''}`} onClick=${() => onPick(k)}><span className="mcal__num">${d.getDate()}</span></button>`;
+      })}
+    </div>
+    <div className="mcal__foot">
+      <span>${marked} ${marked === 1 ? 'dia' : 'dias'} ${footNoun}</span>
+      <button type="button" className="mcal__today" onClick=${() => onPick(TODAY)}>Ir para hoje</button>
+    </div>
+  </div>`;
+}
+
+const CalToggle = ({ open, onToggle }) => html`<button type="button" className="hdr__icon hdr__icon--toggle" aria-expanded=${open}
+  aria-label=${open ? 'Fechar calendário do mês' : 'Abrir calendário do mês'} onClick=${onToggle}><${C.Icon} name="calendario" size=${24} /></button>`;
+
+/* ---------- Tela 2: Diário ---------- */
+function Diario() {
+  const { state, dispatch, nav } = useStore();
+  const [monthOpen, setMonthOpen] = useState(false);
+  const pickDay = k => { dispatch({ type: 'setDate', date: k }); setMonthOpen(false); };
+  const mark = k => hasEntry(state.diary[entryKey(state, state.diaryWho, k)]);
+  const p = state.patients[state.activeId];
+  const who = state.diaryWho, date = state.diaryDate, child = who === 'child', isToday = date === TODAY;
+  const key = entryKey(state, who, date);
+  const entry = state.diary[key] || { mood: null, chips: [] };
+  const count = entry.chips.length + (entry.mood ? 1 : 0);
+  const note = (entry.note || '').trim();
+  const whoName = `${dof(p)} ${p.name}`;
+  const saved = [count && `${count} ${count > 1 ? 'marcações' : 'marcação'}`, note && 'uma anotação'].filter(Boolean).join(' e ');
+  return html`<${F}>
+  <${Header} title="Nosso Diário" mascot=${monthOpen ? null : 'icons/mascote_sol.svg'} mascotClass="m-diario"
+    action=${html`<${CalToggle} open=${monthOpen} onToggle=${() => setMonthOpen(v => !v)} />`}>
+    ${monthOpen
+      ? html`<${MonthCal} date=${date} onPick=${pickDay} mark=${mark} markLabel="com registro" footNoun="com registro" />`
+      : html`<${WeekStrip} date=${date} onPick=${k => dispatch({ type: 'setDate', date: k })} mark=${mark} markLabel="com registro" />`}
+    <h2 className="hdr__h fade-in" key=${'h' + date}>${isToday ? 'Como foi o dia hoje?' : `Como foi o dia ${ddmm(fromKey(date))}?`}</h2>
+    <p className="hdr__lead">${isToday ? 'Marque aos poucos. Você pode voltar quando quiser.' : 'Você pode completar ou ajustar o que ficou deste dia.'}</p>
+  </${Header}>
+  <main className=${'body' + (child ? ' diary--child' : '')}>
+    <div>
+      <${Tap} className=${'tabs' + (child ? ' tabs--child' : '')} sel=".cu-tab" onTap=${t => dispatch({ type: 'setWho', who: [...t.parentNode.children].indexOf(t) ? 'child' : 'me' })}>
+        <${C.SegmentedTabs} options=${['Para mim', `Para ${p.art} ${p.name}`]} value=${child ? 1 : 0} />
+      </${Tap}>
+      <p className="tabs__note" aria-live="polite">${saved ? `${saved.charAt(0).toUpperCase() + saved.slice(1)} ${count + (note ? 1 : 0) > 1 ? 'salvas' : 'salva'} automaticamente.` : child ? `Nada marcado para ${p.name} neste dia. Cada registro é independente.` : 'Nada marcado ainda. Tudo bem começar por um detalhe.'}</p>
+    </div>
+    <div className="grp fade-in" key=${who + date}>
+    <${Section} title="Humor" subtitle=${child ? `Como ${p.art} ${p.name} esteve?` : 'Como você esteve?'}>
+      <${Rail} role="group" label="Humor">
+        ${MOODS.map(([id, label, src]) => html`<button key=${id} type="button" className="mood" aria-pressed=${entry.mood === id}
+          onClick=${() => dispatch({ type: 'mood', key, mood: id })}><img src=${src} alt="" draggable="false" /><span>${label}</span></button>`)}
+      </${Rail}>
+    </${Section}>
+    ${DIARY[who].map(s => html`<${Section} key=${s.title} title=${s.title} subtitle=${s.sub}>
+      <div className="chips">${s.chips.map(c => html`<span key=${c} className="chipw" onClick=${() => dispatch({ type: 'chip', key, chip: c })}>
+        <${C.DiaryChip} label=${c} selected=${entry.chips.includes(c)} />
+      </span>`)}</div>
+      ${child && s.title === 'Sinais e sintomas' && entry.chips.includes('Febre') && html`<p className="info" role="note">Febre durante o tratamento pede contato com a equipe de saúde. Use o telefone que a equipe indicou para ${p.name}.</p>`}
+    </${Section}>`)}
+    ${note && html`<${Section} title="Anotação do dia">
+      <button type="button" className="notecard" onClick=${() => nav('notas')}>
+        <span className="notecard__text">${note}</span>
+        <span className="notecard__edit"><${C.Icon} name="editar" size=${18} />Editar anotação</span>
+      </button>
+    </${Section}>`}
+    <div className="cta">
+      <${C.Button} variant="primary" icon="registrar" onClick=${() => nav('notas')}>${child ? (note ? `Continuar o registro ${whoName}` : `Registrar o dia ${whoName}`) : note ? 'Continuar meu registro' : 'Registrar meu dia'}</${C.Button}>
+      <p className="cta__hint">Escreva, respire, guarde.</p>
+    </div>
+    </div>
+  </main></${F}>`;
+}
+
+/* ---------- Diário: anotação livre (notas.png) ---------- */
+function Notas() {
+  const { state, dispatch, back, toast } = useStore();
+  const p = state.patients[state.activeId];
+  const who = state.diaryWho, date = state.diaryDate, child = who === 'child';
+  const key = entryKey(state, who, date);
+  const entry = state.diary[key] || { mood: null, chips: [] };
+  const saved = (entry.note || '').trim();
+  const [text, setText] = useState(saved);
+  const dirty = text.trim() !== saved;
+  const marks = [entry.mood && MOODS.find(m => m[0] === entry.mood)[1], ...entry.chips].filter(Boolean);
+  const pr = p.art === 'a' ? 'ela' : 'ele';
+  const save = () => { dispatch({ type: 'note', key, text: text.trim() }); toast(text.trim() ? 'Registro guardado no diário.' : 'Anotação apagada.'); back(); };
+  return html`<${F}>
+  <div className="topbar"><${BackBtn} /><h1 className="topbar__title">${saved ? 'Meu registro' : 'Novo registro'}</h1><span></span></div>
+  <main className="body body--form">
+    <div className="ctx">
+      <span className=${'ctx__chip' + (child ? ' ctx__chip--child' : '')}>${child ? `Para ${p.art} ${p.name}` : 'Para mim'}</span>
+      <span className="ctx__date">${date === TODAY ? 'Hoje' : fmtShort(fromKey(date))}</span>
+      ${marks.length > 0 && html`<p className="ctx__tags">Marcado neste dia: ${marks.join(', ')}</p>`}
+    </div>
+    <label className="note">
+      <span className="note__prompt">${child ? `Como foi o dia ${dof(p)} ${p.name}? Anote o que você observou, do jeito que vier.` : 'Um momento só seu. Escreva sem se preocupar em encontrar as palavras certas.'}</span>
+      <textarea className="note__area" value=${text} maxLength="2000" onChange=${e => setText(e.target.value)}
+        placeholder=${child ? `Hoje ${pr} comeu um pouco melhor no almoço e brincou à tarde...` : 'Hoje foi um bom dia. Conseguimos realizar as atividades básicas sem muito esforço e pude ter um momento só para mim...'}></textarea>
+    </label>
+    <p className="note__meta">${text.length} de 2000 caracteres</p>
+    <${C.Button} variant="primary" icon="registrar" disabled=${!dirty} onClick=${save}>${saved && !text.trim() ? 'Apagar anotação' : 'Guardar registro'}</${C.Button}>
+  </main></${F}>`;
+}
+
+/* ---------- Início: biblioteca de conteúdos (Conteúdos.png) ---------- */
+const CATS = [['Todos', 'all'], ['Atividades', 'lime'], ['Bem-estar', 'lilac'], ['Tratamento', 'blue'], ['Reflexões', 'peach']];
+const norm = x => x.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+function Conteudos() {
+  const { nav } = useStore();
+  const [q, setQ] = useState('');
+  const [cat, setCat] = useState('Todos');
+  const ref = useRef(null);
+  useEffect(() => { const i = ref.current && ref.current.querySelector('input'); if (i) { i.type = 'search'; i.setAttribute('aria-label', 'Buscar conteúdo'); } }, []);
+  const list = CONTENT.filter(c => (cat === 'Todos' || c.cat === cat) && (!q.trim() || norm(`${c.title} ${c.desc} ${c.cat}`).includes(norm(q.trim()))));
+  const feat = CONTENT[0];
+  const open = c => nav('conteudo-' + c.id);
+  return html`<${F}>
+  <${Header} title="Meu Conteúdo" mascot=${ART.home} mascotClass="m-cont">
+    <h2 className="hdr__h">Seu espaço de apoio</h2>
+    <p className="hdr__lead">Informação e cuidado para acompanhar você no seu tempo.</p>
+  </${Header}>
+  <main className="body">
+    <div ref=${ref} onInput=${e => setQ(e.target.value)}><${C.TextInput} variant="pill" placeholder="O que você precisa agora?" /></div>
+    ${!q.trim() && cat === 'Todos' && html`<${Tap} className="tap" sel="article" onTap=${() => open(feat)}>
+      <${C.ContentCard} wide tone=${feat.tone} eyebrow=${feat.cat} title=${feat.title} description=${feat.desc} actionLabel="Acessar agora" />
+    </${Tap}>`}
+    <${Section} title="Explore no seu ritmo">
+      <${Rail} role="group" label="Categorias">${CATS.map(([c, tone]) => html`<span key=${c} className=${'chipw fchip fchip--' + tone} onClick=${() => setCat(c)}><${C.DiaryChip} label=${c} selected=${cat === c} /></span>`)}</${Rail}>
+      <p className="sec__note" aria-live="polite">${list.length} ${list.length === 1 ? 'conteúdo' : 'conteúdos'}</p>
+      ${list.length ? html`<div className="stack">${list.map(c => html`<${Tap} key=${c.id} className="tap" sel="article" onTap=${() => open(c)}>
+        <${C.ContentCard} wide tone=${c.tone} eyebrow=${c.cat} title=${c.title} description=${c.desc} actionLabel="Abrir conteúdo" />
+      </${Tap}>`)}</div>` : html`<p className="empty">Nada encontrado para “${q.trim()}”. Tente outra palavra ou outra categoria.</p>`}
+    </${Section}>
+  </main></${F}>`;
+}
+
+/* ---------- Início: conteúdo selecionado (Conteúdo_Selecionado.png) ---------- */
+const PlayIcon = () => html`<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" /></svg>`;
+const PauseIcon = () => html`<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4.5" height="14" rx="1.5" /><rect x="13.5" y="5" width="4.5" height="14" rx="1.5" /></svg>`;
+
+function Conteudo({ id }) {
+  const { nav } = useStore();
+  const c = CONTENT.find(x => x.id === id) || CONTENT[0];
+  const t = TONE[c.tone];
+  const [sec, setSec] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  useEffect(() => {
+    if (!playing) return;
+    const iv = setInterval(() => setSec(v => { if (v + 1 >= c.dur) { setPlaying(false); return c.dur; } return v + 1; }), 1000);
+    return () => clearInterval(iv);
+  }, [playing]);
+  const paras = c.body.filter(b => !b.startsWith('## ')).length;
+  const hl = playing || sec > 0 ? Math.min(paras - 1, Math.floor(sec / c.dur * paras)) : -1;
+  let pi = -1;
+  return html`<${F}>
+  <${C.HeaderWave} className="hdr hdr--content" style=${{ background: t.bg, color: t.ink }}>
+    <div className="hdr__bar"><span><${BackBtn} /></span><h1 className="hdr__title">${c.cat}</h1><span></span></div>
+    <div className="chead">
+      <span className="chead__icon"><${C.Icon} name=${t.icon} size=${24} /></span>
+      <div><h2 className="chead__t">${c.title}</h2><p className="chead__d">${c.desc}</p></div>
+    </div>
+  </${C.HeaderWave}>
+  <main className="body">
+    <div className="player">
+        <div className="player__row">
+          <button type="button" className="player__btn" aria-label=${playing ? 'Pausar' : 'Ouvir'} onClick=${() => { if (sec >= c.dur) setSec(0); setPlaying(v => !v); }}>${playing ? html`<${PauseIcon} />` : html`<${PlayIcon} />`}</button>
+          <div className="player__track">
+            <input type="range" min="0" max=${c.dur} step="1" value=${sec} aria-label="Posição do áudio" aria-valuetext=${`${mmss(sec)} de ${mmss(c.dur)}`}
+              style=${{ '--pct': `${sec / c.dur * 100}%` }} onChange=${e => setSec(+e.target.value)} />
+            <span className="player__time">${mmss(sec)} / ${mmss(c.dur)}</span>
+          </div>
+        </div>
+        <p className="player__note">Prévia sem som: a narração entra na versão final. O trecho em destaque acompanha o áudio.</p>
+      </div>
+    <article className="cbody" style=${{ '--hl': t.soft }}>
+      <h2>${c.cat === 'Atividades' ? 'Transcrição da atividade' : 'Transcrição do áudio'}</h2>
+      ${c.body.map((b, i) => {
+        if (b.startsWith('## ')) return html`<h3 key=${i}>${b.slice(3)}</h3>`;
+        pi++;
+        return html`<p key=${i} className=${pi === hl ? 'is-on' : ''}>${b}</p>`;
+      })}
+    </article>
+    <div className="cta">
+      <${C.Button} variant="primary" icon="registrar" onClick=${() => nav('notas', { who: 'me', date: TODAY })}>Escrever sobre isso</${C.Button}>
+      <p className="cta__hint">Leva para uma anotação no seu diário de hoje.</p>
+    </div>
+  </main></${F}>`;
+}
+
+/* ---------- Controles de formulário (sobre TextInput, DropdownMenu e Button do DS) ---------- */
+// Campo do DS (TextInput "field", 56px) com tipo, valor controlado e mensagem de erro.
+function Field({ label, value, onChange, type = 'text', placeholder, aria, min, max, step, inputMode, disabled, error }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const i = ref.current && ref.current.querySelector('input'); if (!i) return;
+    if (i.type !== type) i.type = type;
+    const attrs = { min, max, step, inputmode: inputMode, 'aria-label': label ? null : aria, 'aria-invalid': error ? 'true' : null };
+    Object.entries(attrs).forEach(([k, v]) => (v == null ? i.removeAttribute(k) : i.setAttribute(k, v)));
+    i.disabled = !!disabled;
+    const v = value == null ? '' : String(value);
+    if (i.value !== v && document.activeElement !== i) i.value = v;
+  });
+  return html`<div ref=${ref} className=${'field' + (error ? ' has-error' : '') + (disabled ? ' is-disabled' : '')}
+    onInput=${e => { if (e.target.tagName === 'INPUT') onChange(e.target.value); }}>
+    <${C.TextInput} variant="field" label=${label} placeholder=${placeholder} value=${value == null ? '' : String(value)} />
+    ${error && html`<p className="ferr" role="alert">${error}</p>`}
+  </div>`;
+}
+
+// Seleção: TextInput com seta + DropdownMenu do DS.
+function Select({ label, value, options, onChange, placeholder = 'Selecione a opção' }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  const idx = options.findIndex(o => o.value === value);
+  const shown = idx >= 0 ? options[idx].label : '';
+  useEffect(() => {
+    const root = ref.current; if (!root) return;
+    const input = root.querySelector('input');
+    if (input) { input.readOnly = true; input.setAttribute('aria-haspopup', 'listbox'); input.setAttribute('aria-expanded', String(open)); if (input.value !== shown) input.value = shown; }
+    root.querySelectorAll('.cu-menu__item').forEach(li => { li.tabIndex = 0; });
+    if (!open) return;
+    const off = e => { if (!root.contains(e.target)) setOpen(false); };
+    document.addEventListener('pointerdown', off);
+    return () => document.removeEventListener('pointerdown', off);
+  });
+  const pick = li => { setOpen(false); onChange(options[[...li.parentNode.children].indexOf(li)].value); };
+  return html`<div className="picker field" ref=${ref}
+    onKeyDown=${e => {
+      const li = e.target.closest('.cu-menu__item');
+      if (li && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(li); }
+      else if (!li && ['Enter', ' ', 'ArrowDown'].includes(e.key)) { e.preventDefault(); setOpen(true); }
+      if (e.key === 'Escape') setOpen(false);
+    }}>
+    <div onClick=${e => { if (e.target.tagName === 'INPUT') setOpen(o => !o); }}>
+      <${C.TextInput} variant="field" label=${label} value=${shown} placeholder=${placeholder} trailingIcon="abaixo" />
+    </div>
+    ${open && html`<${Tap} className="picker__menu" sel=".cu-menu__item" onTap=${pick}>
+      <${C.DropdownMenu} options=${options.map(o => o.label)} selected=${idx} />
+    </${Tap}>`}
+  </div>`;
+}
+
+const Check = ({ label, checked, onChange }) => html`<label className="chk">
+  <input type="checkbox" checked=${checked} onChange=${e => onChange(e.target.checked)} />
+  <span className="chk__box" aria-hidden="true">${checked && html`<${C.Icon} name="check" size=${20} />`}</span>
+  <span>${label}</span>
+</label>`;
+
+const Opts = ({ label, value, options, onChange, cols = 2 }) => html`<div className=${'opts opts--' + cols} role="radiogroup" aria-label=${label}>
+  ${options.map(([id, l, ic]) => html`<button key=${id} type="button" role="radio" aria-checked=${value === id} className="opt" onClick=${() => onChange(id)}>
+    <${C.Icon} name=${ic} size=${20} /><span>${l}</span></button>`)}
+</div>`;
+
+function Times({ times, onChange, error }) {
+  const next = () => { const last = times.length ? toMin(times[times.length - 1]) : 7 * 60; return toHHMM(Math.min(last + 4 * 60, 23 * 60)); };
+  return html`<div className="times">
+    <p className="flabel">Horários</p>
+    ${times.map((t, i) => html`<div className="times__row" key=${i}>
+      <${Field} type="time" aria=${`Horário ${i + 1}`} value=${t} onChange=${v => onChange(times.map((x, j) => (j === i ? v : x)))} />
+      ${times.length > 1 && html`<button type="button" className="cu-iconbtn" aria-label=${`Remover horário ${i + 1}`} onClick=${() => onChange(times.filter((_, j) => j !== i))}><${C.Icon} name="lixeira" size=${20} /></button>`}
+    </div>`)}
+    ${error && html`<p className="ferr" role="alert">${error}</p>`}
+    <button type="button" className="addline" onClick=${() => onChange([...times, next()])}><span aria-hidden="true">+</span> Adicionar horário</button>
+  </div>`;
+}
+
+function FormTop({ title, onSave }) {
+  const { back } = useStore();
+  return html`<div className="topbar topbar--form">
+    <${BackBtn} /><h1 className="topbar__title">${title}</h1><span></span>
+    <div className="topbar__actions">
+      <button type="button" className="txtbtn" onClick=${back}><span aria-hidden="true">✕</span> Cancelar</button>
+      <${C.Button} variant="header" icon="check" onClick=${onSave}>Salvar</${C.Button}>
+    </div>
+  </div>`;
+}
+
+/* ---------- Tela 3: Jornada ---------- */
+function smooth(pts) {
+  if (pts.length < 2) return '';
+  let d = `M${pts[0].x},${pts[0].y}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+    d += ` C${p1.x + (p2.x - p0.x) / 6},${p1.y + (p2.y - p0.y) / 6} ${p2.x - (p3.x - p1.x) / 6},${p2.y - (p3.y - p1.y) / 6} ${p2.x},${p2.y}`;
+  }
+  return d;
+}
+
+const cycleState = (p, n) => (n < p.treatment.current ? 'done' : n === p.treatment.current ? 'current' : 'future');
+
+function JourneyMap({ p, sel, onSel }) {
+  const N = p.cycles.length, cur = p.treatment.current, cols = [58, 179, 300];
+  const pts = Array.from({ length: N }, (_, i) => {
+    const r = Math.floor(i / 3), c = i % 3;
+    return { x: (r % 2 ? [...cols].reverse() : cols)[c], y: 40 + r * 124 + (c === 1 ? 24 : 0) };
+  });
+  const H = (pts[N - 1] ? pts[N - 1].y : 0) + 84;
+  return html`<div className="jmap" style=${{ height: H }}>
+    <svg viewBox=${`0 0 358 ${H}`} preserveAspectRatio="none" aria-hidden="true">
+      <defs><linearGradient id="jgrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2=${H}>
+        <stop offset="0" stopColor="#0085f7" /><stop offset=".55" stopColor="#77157c" /><stop offset="1" stopColor="#fb5306" />
+      </linearGradient></defs>
+      <path d=${smooth(pts)} fill="none" stroke="url(#jgrad)" strokeOpacity=".2" strokeWidth="14" strokeLinecap="round" />
+      ${cur > 1 && html`<path d=${smooth(pts.slice(0, Math.min(cur, N)))} fill="none" stroke="url(#jgrad)" strokeWidth="14" strokeLinecap="round" />`}
+    </svg>
+    ${pts.map((pt, i) => {
+      const n = i + 1, cyc = p.cycles[i], cnt = cyc.events.filter(e => e.status === 'concluido').length, tot = cyc.events.length;
+      const st = cycleState(p, n);
+      return html`<button key=${cyc.id} type="button" className=${`jnode jnode--${st}${sel === n ? ' is-sel' : ''}`}
+        style=${{ left: `${(pt.x / 358 * 100).toFixed(2)}%`, top: pt.y - (st === 'current' ? 37 : 32) }} aria-pressed=${sel === n}
+        aria-label=${`Ciclo ${n}, ${typeName(cyc.type)}${st === 'current' ? ', atual' : ''}: ${cnt} de ${tot} eventos concluídos`} onClick=${() => onSel(n)}>
+        <img className="jnode__icon" alt="" draggable="false" src=${`icons/${cyc.type}_${st === 'done' ? 'concluido' : 'default'}.svg`} />
+        <span className="jnode__label">Ciclo ${n}</span>
+        <span className="jnode__badge">${cnt}/${tot}</span>
+      </button>`;
+    })}
+  </div>`;
+}
+
+function CycleTags({ p, n }) {
+  const c = p.cycles[n - 1], st = cycleState(p, n);
+  const [label, cls] = st === 'done' ? ['Concluído', 'done'] : st === 'current' ? ['Em andamento', 'now'] : ['Planejado', 'plan'];
+  return html`<div className="tags"><span className=${'tag tag--' + c.type}>${typeName(c.type)}</span><span className=${'tag tag--' + cls}>${label}</span></div>`;
+}
+
+function AdvanceCard({ p, n, onDone }) {
+  const { dispatch, toast } = useStore();
+  const cyc = p.cycles[n - 1];
+  if (n !== p.treatment.current || !cyc.events.length || cyc.events.some(e => e.status !== 'concluido')) return null;
+  const last = n === p.cycles.length;
+  const go = () => {
+    dispatch({ type: 'cycleAdvance' });
+    toast(last ? 'Tratamento concluído. Vocês chegaram até aqui juntos.' : `Ciclo ${n} concluído. Mais um passo, mais uma vitória!`);
+    if (onDone) onDone(last ? n : n + 1);
+  };
+  return html`<div className="advance" role="status">
+    <p className="advance__t">${last ? 'Todos os eventos do último ciclo foram concluídos.' : `Todos os eventos do ciclo ${n} foram concluídos.`}</p>
+    <p className="advance__b">${last ? 'Que caminho vocês percorreram. Quando a equipe confirmar, você pode encerrar esta jornada.' : `Quando a equipe confirmar, você pode seguir para o ciclo ${n + 1}. Sem pressa.`}</p>
+    <${C.Button} variant="card" icon="check" onClick=${go}>${last ? 'Concluir tratamento' : 'Concluir ciclo e avançar para o próximo'}</${C.Button}>
+  </div>`;
+}
+
+function EventList({ p, n }) {
+  const { dispatch, nav, toast, pulse, setPulse } = useStore();
+  const [open, setOpen] = useState(null);
+  const cyc = p.cycles[n - 1];
+  const canMark = n <= p.treatment.current;
+  const evs = sortEv(cyc.events);
+  const firstOpen = evs.findIndex(e => e.status !== 'concluido');
+  if (!evs.length) return html`<p className="empty">Nenhum evento neste ciclo ainda. Adicione consultas, exames e aplicações para acompanhar por aqui.</p>`;
+  return html`<ol className="steps">
+    ${evs.map((e, i) => {
+      const d = e.status === 'concluido', next = !d && i === firstOpen && canMark, isOpen = open === e.id, id = `ev-${e.id}`;
+      return html`<li key=${e.id} className=${'step' + (d ? ' is-done' : next ? ' is-next' : '') + (pulse === `evt:${n}:${e.id}` ? ' pulse' : '')}>
+        <div className="step__card">
+          <div className="step__head">
+            <div className="step__body"><p className="step__t">${e.title}</p><p className="step__s">${e.type} · ${fmtShort(fromKey(e.date))}, ${fmtH(e.time)}</p></div>
+            <button type="button" className="step__more" aria-expanded=${isOpen} aria-controls=${id}
+              aria-label=${`${isOpen ? 'Fechar' : 'Ver'} detalhes: ${e.title}`} onClick=${() => setOpen(isOpen ? null : e.id)}><${C.Icon} name="abaixo" size=${24} /></button>
+          </div>
+          ${isOpen && html`<div className="step__info" id=${id}>
+            <dl>
+              <div><dt>Status</dt><dd>${d ? 'Concluído' : 'Agendado'}</dd></div>
+              <div><dt>Tipo</dt><dd>${e.type}</dd></div>
+              <div><dt>Data</dt><dd>${fmtShort(fromKey(e.date))}</dd></div>
+              <div><dt>Horário</dt><dd>${fmtH(e.time)}</dd></div>
+              ${e.local && html`<div className="full"><dt>Local</dt><dd>${e.local}</dd></div>`}
+              ${e.pro && html`<div className="full"><dt>Profissional</dt><dd>${e.pro}</dd></div>`}
+              ${e.note && html`<div className="full"><dt>Observações</dt><dd>${e.note}</dd></div>`}
+            </dl>
+            <${C.Button} variant="card" icon="editar" onClick=${() => nav('evento', { ctx: { cycle: n, eventId: e.id } })}>Editar evento</${C.Button}>
+          </div>`}
+        </div>
+        <span className="step__mark">${canMark
+          ? html`<span onClick=${() => { dispatch({ type: 'evtToggle', cycle: n, id: e.id }); if (!d) setPulse(`evt:${n}:${e.id}`); toast(d ? `"${e.title}" voltou para agendado.` : `"${e.title}" realizado. Mais um passo da jornada.`); }}><${C.CheckButton} done=${d} /></span>`
+          : html`<span className="step__dot" aria-hidden="true"></span>`}</span>
+      </li>`;
+    })}
+  </ol>`;
+}
+
+function FirstCycle({ p }) {
+  const { dispatch, toast } = useStore();
+  const [t, setT] = useState('quimio');
+  return html`<div className="emptycard">
+    <p className="emptycard__t">A jornada ${dof(p)} ${p.name} ainda não começou por aqui.</p>
+    <p className="emptycard__b">Escolha o tipo do primeiro ciclo. Ele já vem com consulta, aplicação, exame e avaliação, e você ajusta datas e locais depois.</p>
+    <div className="tiles">
+      ${[['radio', 'radioterapia'], ['quimio', 'quimioterapia']].map(([k, kind]) => html`<span key=${k} className="tilew" onClick=${() => setT(k)}><${C.TreatmentTile} kind=${kind} selected=${t === k} /></span>`)}
+    </div>
+    <${C.Button} variant="primary" icon="calendario-adicionar" onClick=${() => { dispatch({ type: 'cycleAdd', ctype: t }); toast('Primeiro ciclo criado. Ajuste as datas quando a equipe confirmar.'); }}>Criar primeiro ciclo</${C.Button}>
+  </div>`;
+}
+
+function Jornada() {
+  const { state, nav } = useStore();
+  const p = state.patients[state.activeId];
+  const N = p.cycles.length, cur = Math.min(p.treatment.current, N);
+  const [sel, setSel] = useState(cur);
+  useEffect(() => { setSel(cur); }, [p.id]);
+  const s = Math.max(1, Math.min(sel, N));
+  const detRef = useRef(null);
+  if (!N) return html`<${F}>
+  <${Header} title="Jornada" mascot=${ART.jornada} mascotClass="m-jornada">
+    <h2 className="hdr__h">Olá, ${state.caregiver.first}!</h2>
+    <p className="hdr__lead">Vamos montar a jornada ${dof(p)} ${p.name}?</p>
+  </${Header}>
+  <main className="body"><${FirstCycle} p=${p} /></main></${F}>`;
+  const pick = n => {
+    setSel(n);
+    requestAnimationFrame(() => { const el = detRef.current; if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  };
+  return html`<${F}>
+  <${Header} title="Jornada" mascot=${ART.jornada} mascotClass="m-jornada">
+    <h2 className="hdr__h">Olá, ${state.caregiver.first}!</h2>
+    <p className="hdr__lead">Vamos acompanhar o tratamento ${dof(p)} ${p.name}?</p>
+  </${Header}>
+  <main className="body">
+    <div className="jtotal">
+      <div><p>O tratamento ${dof(p)} ${p.name} terá</p><b>${N} ${N === 1 ? 'ciclo' : 'ciclos'}</b></div>
+      <button type="button" className="jtotal__edit" aria-label="Ver e organizar eventos e ciclos" onClick=${() => nav('eventos', { ctx: { cycle: s } })}><${C.Icon} name="calendario-adicionar" size=${24} /></button>
+    </div>
+    <${Section} eyebrow=${treatLabel(p)} title="Mapa dos ciclos" subtitle="Toque em um ciclo para ver os eventos.">
+      <${JourneyMap} p=${p} sel=${s} onSel=${pick} />
+    </${Section}>
+    <section className="sec det" ref=${detRef} aria-live="polite">
+      <${C.SectionHeader} title=${`Ciclo ${s}`} />
+      <${CycleTags} p=${p} n=${s} />
+      <${AdvanceCard} p=${p} n=${s} onDone=${setSel} />
+      <${EventList} key=${s} p=${p} n=${s} />
+    </section>
+    <${C.Button} variant="primary" icon="calendario-adicionar" onClick=${() => nav('evento', { ctx: { cycle: s, eventId: null } })}>Adicionar evento</${C.Button}>
+  </main></${F}>`;
+}
+
+/* ---------- Jornada: eventos e ciclos ---------- */
+function Eventos() {
+  const { state, dispatch, nav, ctx, setCtx, toast, ask } = useStore();
+  const p = state.patients[state.activeId];
+  const N = p.cycles.length;
+  if (!N) return html`<${F}>
+  <div className="topbar"><${BackBtn} /><h1 className="topbar__title">Eventos e ciclos</h1><span></span></div>
+  <main className="body"><${FirstCycle} p=${p} /></main></${F}>`;
+  const n = Math.max(1, Math.min(ctx.cycle || Math.min(p.treatment.current, N), N));
+  const cyc = p.cycles[n - 1];
+  const setN = k => setCtx({ ...ctx, cycle: k });
+  const add = () => { dispatch({ type: 'cycleAdd' }); setN(N + 1); toast(`Ciclo ${N + 1} criado com os eventos de costume. Ajuste o que precisar.`); };
+  const removable = n === N && n > p.treatment.current;
+  const remove = () => ask({ title: `Remover o ciclo ${n}?`, body: 'O ciclo e os eventos dele saem da Jornada. Essa ação não pode ser desfeita.', yes: 'Remover',
+    onYes: () => { dispatch({ type: 'cycleRemove', cycle: n }); setN(n - 1); toast(`Ciclo ${n} removido.`); } });
+  return html`<${F}>
+  <div className="topbar"><${BackBtn} /><h1 className="topbar__title">Eventos e ciclos</h1><span></span></div>
+  <main className="body">
+    <${Section} title="Ciclos" subtitle=${`${N} ${N === 1 ? 'ciclo' : 'ciclos'} no tratamento ${dof(p)} ${p.name}.`}>
+      <${Rail} role="group" label="Ciclos">
+        ${p.cycles.map((c, i) => html`<span key=${c.id} className=${'chipw fchip fchip--' + (c.type === 'radio' ? 'peach' : 'blue')} onClick=${() => setN(i + 1)}>
+          <${C.DiaryChip} label=${`Ciclo ${i + 1}`} selected=${i + 1 === n} /></span>`)}
+        <span className="chipw fchip fchip--all" onClick=${add}><${C.DiaryChip} label="+ Novo ciclo" /></span>
+      </${Rail}>
+    </${Section}>
+    <section className="sec">
+      <${C.SectionHeader} title=${`Ciclo ${n}`} />
+      <${CycleTags} p=${p} n=${n} />
+      <p className="flabel">Tipo de tratamento</p>
+      <div className="tiles">
+        ${[['radio', 'radioterapia'], ['quimio', 'quimioterapia']].map(([t, kind]) => html`<span key=${t} className="tilew" onClick=${() => { if (cyc.type !== t) { dispatch({ type: 'cycleType', cycle: n, ctype: t }); toast(`Ciclo ${n} agora é de ${typeName(t).toLowerCase()}.`); } }}>
+          <${C.TreatmentTile} kind=${kind} selected=${cyc.type === t} /></span>`)}
+      </div>
+    </section>
+    <${AdvanceCard} p=${p} n=${n} />
+    <${Section} title="Eventos" subtitle=${`${cyc.events.filter(e => e.status === 'concluido').length} de ${cyc.events.length} concluídos. Abra um evento para ver ou editar; toque na bolinha para concluir.`}>
+      <${EventList} key=${n} p=${p} n=${n} />
+    </${Section}>
+    <${C.Button} variant="primary" icon="calendario-adicionar" onClick=${() => nav('evento', { ctx: { cycle: n, eventId: null } })}>Adicionar evento</${C.Button}>
+    ${removable && html`<button type="button" className="dangerlink" onClick=${remove}><${C.Icon} name="lixeira" size=${20} />Remover ciclo ${n}</button>`}
+  </main></${F}>`;
+}
+
+const DEFAULT_TITLE = { Consulta: 'Consulta médica', Exame: 'Exame de controle', Quimioterapia: 'Aplicação da quimioterapia', Radioterapia: 'Sessão de radioterapia', 'Internação': 'Internação' };
+function EventoForm() {
+  const { state, dispatch, back, ctx, toast, ask } = useStore();
+  const p = state.patients[state.activeId];
+  const N = p.cycles.length;
+  const n = Math.max(1, Math.min(ctx.cycle || Math.min(p.treatment.current, N), N));
+  const cyc = p.cycles[n - 1];
+  const orig = cyc && ctx.eventId ? cyc.events.find(e => e.id === ctx.eventId) : null;
+  const [d, setD] = useState(() => (orig ? { ...orig } : { id: null, type: 'Consulta', title: '', date: TODAY, time: '09:00', local: '', pro: '', note: '', status: 'agendado', remind: true }));
+  const [err, setErr] = useState({});
+  const up = (k, v) => { setD(x => ({ ...x, [k]: v })); setErr(e => (e[ERR_ALIAS[k] || k] ? omit(e, ERR_ALIAS[k] || k) : e)); };
+  const save = () => {
+    const e = {};
+    if (!d.title.trim()) e.title = 'Dê um nome para o evento.';
+    if (!d.date) e.date = 'Escolha a data.';
+    if (!d.time) e.time = 'Escolha o horário.';
+    setErr(e);
+    if (Object.keys(e).length) { toast(GENTLE); focusFirstError(); return; }
+    dispatch({ type: 'evtSave', cycle: n, evt: { ...d, id: d.id || uid('e'), title: d.title.trim(), local: d.local.trim(), pro: d.pro.trim(), note: d.note.trim() } });
+    toast(orig ? 'Evento atualizado.' : `Evento adicionado ao ciclo ${n}.`);
+    back();
+  };
+  if (!cyc) return html`<${F}>
+  <div className="topbar"><${BackBtn} /><h1 className="topbar__title">Novo evento</h1><span></span></div>
+  <main className="body"><${FirstCycle} p=${p} /></main></${F}>`;
+  const del = () => ask({ title: 'Excluir este evento?', body: `"${orig.title}" sai do ciclo ${n}. Essa ação não pode ser desfeita.`, yes: 'Excluir',
+    onYes: () => { dispatch({ type: 'evtDelete', cycle: n, id: orig.id }); toast('Evento excluído.'); back(); } });
+  return html`<${F}>
+  <${FormTop} title=${orig ? 'Configurar evento' : 'Novo evento'} onSave=${save} />
+  <main className="body form">
+    <div className="tags"><span className=${'tag tag--' + cyc.type}>Ciclo ${n} · ${typeName(cyc.type)}</span></div>
+    <${Select} label="Tipo de evento" value=${d.type} options=${EVT_TYPES.map(t => ({ value: t, label: t }))}
+      onChange=${v => setD(x => ({ ...x, type: v, title: !x.title || Object.values(DEFAULT_TITLE).includes(x.title) ? DEFAULT_TITLE[v] : x.title }))} />
+    <${Field} label="Nome do evento" value=${d.title} placeholder="Ex.: Consulta com a oncologista" onChange=${v => up('title', v)} error=${err.title} />
+    <div className="fgrid2">
+      <${Field} label="Data" type="date" value=${d.date} onChange=${v => up('date', v)} error=${err.date} />
+      <${Field} label="Horário" type="time" value=${d.time} onChange=${v => up('time', v)} error=${err.time} />
+    </div>
+    <${Field} label="Local" value=${d.local} placeholder="Ex.: Hospital-dia, 3º andar" onChange=${v => up('local', v)} />
+    <${Field} label="Profissional" value=${d.pro} placeholder="Opcional" onChange=${v => up('pro', v)} />
+    <${Field} label="Observações" value=${d.note} placeholder="Opcional: preparo, o que levar, objetivo" onChange=${v => up('note', v)} />
+    <div>
+      <p className="flabel">Status</p>
+      <${Opts} label="Status" value=${d.status} onChange=${v => up('status', v)} options=${[['agendado', 'Agendado', 'relogio'], ['concluido', 'Concluído', 'check']]} />
+    </div>
+    <${Check} label="Lembrar deste evento" checked=${d.remind} onChange=${v => up('remind', v)} />
+    ${orig && html`<button type="button" className="dangerlink" onClick=${del}><${C.Icon} name="lixeira" size=${20} />Excluir evento</button>`}
+  </main></${F}>`;
+}
+
+/* ---------- Tela 4: Medicamentos ---------- */
+function SosCard({ p, m, date }) {
+  const { dispatch, toast, pulse, setPulse } = useStore();
+  const logs = p.sosLog.filter(l => l.medId === m.id);
+  const day = logs.filter(l => l.date === date).sort((a, b) => toMin(a.time) - toMin(b.time));
+  const isToday = date === TODAY;
+  const last = isToday ? day[day.length - 1] : null;
+  const nextAt = last ? toMin(last.time) + m.minHours * 60 : null;
+  const early = last && toMin(nowHHMM()) < nextAt;
+  const register = () => { const t = nowHHMM(); dispatch({ type: 'sosLog', medId: m.id, date: TODAY, time: t }); setPulse('sos:' + m.id); toast(`Dose avulsa de ${m.name} registrada às ${fmtH(t)}.`); };
+  return html`<div className=${'sos' + (pulse === 'sos:' + m.id ? ' pulse' : '')}>
+    <div className="sos__head">
+      <div><p className="sos__t">${m.name} ${m.dose}</p><p className="sos__i">${m.instruction}</p></div>
+      <span className="tag tag--plan">mín. ${m.minHours} h</span>
+    </div>
+    ${day.length ? html`<ul className="sos__log">${day.map(l => html`<li key=${l.id}>
+        <span>Dose registrada às <b>${fmtH(l.time)}</b></span>
+        ${isToday && html`<button type="button" className="txtbtn txtbtn--sm" onClick=${() => { dispatch({ type: 'sosUndo', id: l.id }); toast('Registro desfeito.'); }}>Desfazer</button>`}
+      </li>`)}</ul>`
+      : html`<p className="sos__none">${isToday ? 'Nenhuma dose avulsa hoje.' : 'Nenhuma dose avulsa neste dia.'}</p>`}
+    ${early && html`<p className="info">A última dose foi às ${fmtH(last.time)}. O intervalo mínimo combinado é de ${m.minHours} h, então a próxima seria a partir de ${nextAt >= 1440 ? 'amanhã, ' : ''}${fmtH(toHHMM(nextAt))}. Na dúvida, fale com a equipe.</p>`}
+    ${isToday && html`<${C.Button} variant="card" icon="check" onClick=${register}>${early ? 'Registrar mesmo assim' : 'Registrar dose agora'}</${C.Button}>`}
+  </div>`;
+}
+
+function Medicamento() {
+  const { state, dispatch, nav, toast, ask, setPulse } = useStore();
+  const p = state.patients[state.activeId];
+  const date = state.medDate, isToday = date === TODAY, future = date > TODAY;
+  const [monthOpen, setMonthOpen] = useState(false);
+  const doses = dosesFor(p, date);
+  const done = doses.filter(d => d.done).length;
+  const sos = p.meds.filter(m => m.mode === 'sos');
+  const mark = k => allTaken(p, k);
+  const pick = k => { dispatch({ type: 'setMedDate', date: k }); setMonthOpen(false); };
+  const onDose = r => {
+    if (future) { toast('Essa dose ainda não chegou. Você poderá registrar no dia.'); return; }
+    dispatch({ type: 'toggleDone', key: r.key });
+    if (r.done) { toast(`Registro da dose das ${r.time} desfeito.`); return; }
+    setPulse(r.key);
+    const allNow = doses.every(x => x.done || x.key === r.key);
+    toast(allNow ? `Todas as doses ${isToday ? 'de hoje' : 'deste dia'} foram registradas. Obrigado por cuidar com tanto carinho.` : `Dose das ${r.time} registrada como tomada.`);
+  };
+  const del = m => ask({ title: `Excluir ${m.name}?`, body: 'O medicamento sai da lista e os lembretes param. As doses já registradas continuam no histórico.', yes: 'Excluir',
+    onYes: () => { dispatch({ type: 'medDelete', id: m.id }); toast(`${m.name} foi removido.`); } });
+  const ended = m => (m.end && m.end < TODAY) || (m.mode === 'once' && m.onceDate < TODAY);
+  return html`<${F}>
+  <${Header} title="Medicação" mascot=${monthOpen ? null : ART.med} mascotClass="m-med" action=${html`<${CalToggle} open=${monthOpen} onToggle=${() => setMonthOpen(v => !v)} />`}>
+    ${monthOpen
+      ? html`<${MonthCal} date=${date} onPick=${pick} mark=${mark} markLabel="todas as doses registradas" footNoun="com todas as doses registradas" allowFuture />`
+      : html`<${WeekStrip} date=${date} onPick=${k => dispatch({ type: 'setMedDate', date: k })} mark=${mark} markLabel="todas as doses registradas" allowFuture />`}
+    <h2 className="hdr__h fade-in" key=${'h' + date}>${isToday ? 'Medicações para hoje' : `Medicações de ${ddmm(fromKey(date))}`}</h2>
+    <p className="hdr__lead">Acompanhe as doses ${dof(p)} ${p.name}.</p>
+  </${Header}>
+  <main className="body">
+    <div className="grp fade-in" key=${date}>
+    <${Section} eyebrow=${isToday ? 'Hoje' : fmtShort(fromKey(date))} title="Doses do dia">
+      ${doses.length ? html`<${F}>
+        <div className="prog" aria-live="polite">
+          <div className="prog__row"><span><b>${done} de ${doses.length}</b> ${future ? 'doses previstas registradas' : 'doses tomadas'}</span><span>${Math.round(done / doses.length * 100)}%</span></div>
+          <div className="prog__bar"><i style=${{ width: `${done / doses.length * 100}%` }}></i></div>
+        </div>
+        <div className="stack">${doses.map(r => html`<${Reminder} key=${r.key} r=${r} onToggle=${onDose} />`)}</div>
+        ${future && html`<p className="sec__note">Doses de dias futuros aparecem como previsão e podem ser marcadas no dia.</p>`}
+      </${F}>` : html`<p className="empty">Nenhuma dose agendada para este dia.</p>`}
+    </${Section}>
+    ${sos.length > 0 && html`<${Section} title="Quando necessário" subtitle="Doses avulsas: registre só quando usar. Elas não têm horário fixo e nunca aparecem como atrasadas.">
+      <div className="stack">${sos.map(m => html`<${SosCard} key=${m.id} p=${p} m=${m} date=${date} />`)}</div>
+    </${Section}>`}
+    </div>
+    <${Section} title="Medicamentos ativos" subtitle=${`${p.meds.length} ${p.meds.length === 1 ? 'cadastrado' : 'cadastrados'}. Toque no lápis para editar.`}>
+      ${p.meds.length ? html`<${Tap} className="stack" sel=".cu-iconbtn" onTap=${t => {
+          const row = t.closest('.cu-row'); const m = p.meds[[...row.parentNode.children].indexOf(row)];
+          if (t.getAttribute('aria-label') === 'Editar') nav('med-form', { ctx: { medId: m.id } }); else del(m);
+        }}>
+        ${p.meds.map(m => html`<${C.ListRow} key=${m.id} title=${`${m.name} ${m.dose}`} detail=${`· ${medSummary(m)}${ended(m) ? ', encerrado' : ''}`} />`)}
+      </${Tap}>` : html`<p className="empty">Nenhum medicamento cadastrado.</p>`}
+    </${Section}>
+    <${C.Button} variant="primary" onClick=${() => nav('med-form', { ctx: { medId: null } })}>Adicionar medicamento</${C.Button}>
+  </main></${F}>`;
+}
+
+/* ---------- Medicamentos: formulário dinâmico de frequência ---------- */
+const MODES = [
+  ['interval', 'A cada X horas', 'relogio'], ['daily', 'Todos os dias', 'calendario'],
+  ['weekdays', 'Dias específicos', 'calendario-mes'], ['sos', 'Quando necessário', 'bem-estar'],
+  ['once', 'Dose única', 'check'], ['cycle', 'Esquema personalizado', 'editar']
+];
+const blankMed = () => ({ id: null, name: '', dose: '', mode: 'interval', every: 8, first: '08:00', sleep: '22:00', wake: '06:00', times: ['08:00'], wdays: [1, 3, 5],
+  instruction: '', minHours: 6, onceDate: TODAY, onceTime: '09:00', on: 21, off: 7, start: TODAY, end: null, reminder: true });
+function previewTimes(d) {
+  if (d.mode === 'interval') return +d.every >= 1 && +d.every <= 24 && d.first ? firstDayTimes(d.every, d.first) : [];
+  if (['daily', 'weekdays', 'cycle'].includes(d.mode)) return d.times.filter(Boolean).sort((a, b) => toMin(a) - toMin(b));
+  if (d.mode === 'once') return d.onceTime ? [d.onceTime] : [];
+  return [];
+}
+function freqSummary(d) {
+  const list = previewTimes(d).map(fmtH).join(', ');
+  switch (d.mode) {
+    case 'interval': return list ? `${previewTimes(d).length} ${previewTimes(d).length === 1 ? 'dose' : 'doses'} por dia, a cada ${d.every} h: ${list}.` : 'Informe o intervalo e o horário da 1ª dose.';
+    case 'daily': return list ? `Todos os dias às ${list}.` : 'Adicione pelo menos um horário.';
+    case 'weekdays': return d.wdays.length && list ? `${d.wdays.slice().sort().map(w => WD_SHORT[w]).join(', ')} às ${list}.` : 'Escolha os dias e os horários.';
+    case 'sos': return `Sem horário fixo. Intervalo mínimo de ${d.minHours || '?'} h entre doses.`;
+    case 'once': return d.onceDate && d.onceTime ? `Uma dose em ${ddmm(fromKey(d.onceDate))} às ${fmtH(d.onceTime)}.` : 'Escolha a data e o horário.';
+    case 'cycle': return `${d.on || '?'} dias de uso e ${d.off || '0'} de pausa${list ? `, às ${list}` : ''}. Depois, recomeça.`;
+    default: return '';
+  }
+}
+
+function MedForm() {
+  const { state, dispatch, back, ctx, toast, ask } = useStore();
+  const p = state.patients[state.activeId];
+  const orig = ctx.medId ? p.meds.find(m => m.id === ctx.medId) : null;
+  const [d, setD] = useState(() => { const b = { ...blankMed(), ...(orig || {}) }; return { ...b, continuous: !b.end, durDays: b.end ? daysBetween(b.start, b.end) + 1 : '' }; });
+  const [err, setErr] = useState({});
+  const up = (k, v) => { setD(x => ({ ...x, [k]: v })); setErr(e => (e[ERR_ALIAS[k] || k] ? omit(e, ERR_ALIAS[k] || k) : e)); };
+  const sug = d.mode === 'interval' ? suggestFirst(d.every, d.sleep, d.wake, d.start) : null;
+  const sugDay = sug ? (sug.fromNow ? TODAY : d.start) : null;
+  const inUse = sug && d.first === sug.time && d.start === sug.date;
+  const curHits = sug && d.first ? sleepHits(d.every, d.sleep, d.wake, toMin(d.first) + daysBetween(sugDay, d.start || sugDay) * 1440) : null;
+  const useSug = () => setD(x => ({ ...x, first: sug.time, start: sug.date }));
+  const save = () => {
+    const e = {};
+    if (!d.name.trim()) e.name = 'Informe o nome do medicamento.';
+    if (!d.dose.trim()) e.dose = 'Informe a dose, por exemplo 4 mg ou 5 ml.';
+    if (d.mode !== 'once' && !d.start) e.start = 'Escolha a data de início.';
+    if (d.mode === 'interval') {
+      if (!(+d.every >= 1 && +d.every <= 24)) e.every = 'Use um intervalo entre 1 e 24 horas.';
+      if (!d.first) e.first = 'Escolha o horário da 1ª dose.';
+      if (!d.continuous && !(+d.durDays >= 1)) e.end = 'Informe por quantos dias ou marque uso contínuo.';
+    } else if (d.mode !== 'once' && !d.continuous && (!d.end || d.end < d.start)) e.end = 'O término precisa ser no mesmo dia ou depois do início.';
+    if (['daily', 'weekdays', 'cycle'].includes(d.mode) && (!d.times.length || d.times.some(t => !t))) e.times = 'Preencha todos os horários.';
+    if (d.mode === 'weekdays' && !d.wdays.length) e.wdays = 'Escolha pelo menos um dia da semana.';
+    if (d.mode === 'sos') {
+      if (!d.instruction.trim()) e.instruction = 'Descreva quando usar.';
+      if (!(+d.minHours >= 1)) e.minHours = 'Informe o intervalo mínimo em horas.';
+    }
+    if (d.mode === 'once' && (!d.onceDate || !d.onceTime)) e.once = 'Escolha a data e o horário.';
+    if (d.mode === 'cycle' && !(+d.on >= 1 && +d.off >= 0 && d.off !== '')) e.cycle = 'Informe os dias de uso e de pausa.';
+    setErr(e);
+    if (Object.keys(e).length) { toast(GENTLE); focusFirstError(); return; }
+    let end = d.continuous ? null : d.end;
+    if (d.mode === 'interval' && !d.continuous) end = dk(addDays(fromKey(d.start), +d.durDays - 1));
+    const once = d.mode === 'once';
+    const med = {
+      id: d.id || uid('m'), name: d.name.trim(), dose: d.dose.trim(), mode: d.mode, every: +d.every, first: d.first, sleep: d.sleep, wake: d.wake,
+      times: d.times.slice().sort((a, b) => toMin(a) - toMin(b)), wdays: d.wdays.slice().sort(), instruction: d.instruction.trim(), minHours: +d.minHours,
+      onceDate: d.onceDate, onceTime: d.onceTime, on: +d.on, off: +d.off, start: once ? d.onceDate : d.start, end: once ? d.onceDate : end, reminder: d.reminder
+    };
+    dispatch({ type: 'medSave', med });
+    toast(orig ? 'Medicamento atualizado.' : 'Medicamento cadastrado.');
+    back();
+  };
+  const del = () => ask({ title: `Excluir ${orig.name}?`, body: 'O medicamento sai da lista e os lembretes param. As doses já registradas continuam no histórico.', yes: 'Excluir',
+    onYes: () => { dispatch({ type: 'medDelete', id: orig.id }); toast(`${orig.name} foi removido.`); back(); } });
+  const toggleWd = w => up('wdays', d.wdays.includes(w) ? d.wdays.filter(x => x !== w) : [...d.wdays, w]);
+  return html`<${F}>
+  <${FormTop} title=${orig ? 'Configurar medicamento' : 'Novo medicamento'} onSave=${save} />
+  <main className="body form">
+    <section className="fsec">
+      <${C.SectionHeader} title="Identificação" />
+      <${Field} label="Nome do medicamento" value=${d.name} placeholder="Ex.: Ondansetrona" onChange=${v => up('name', v)} error=${err.name} />
+      <${Field} label="Dose" value=${d.dose} placeholder="Ex.: 4 mg, 5 ml, 2 gotas" onChange=${v => up('dose', v)} error=${err.dose} />
+    </section>
+
+    ${d.mode !== 'once' && html`<section className="fsec">
+      <${C.SectionHeader} title="Período de utilização" />
+      <div className="fgrid2">
+        <${Field} label="Início" type="date" value=${d.start} onChange=${v => up('start', v)} error=${err.start} />
+        ${d.mode === 'interval'
+          ? html`<${Field} label="Duração (dias)" type="number" inputMode="numeric" min="1" value=${d.continuous ? '' : d.durDays} placeholder=${d.continuous ? 'Contínuo' : 'Ex.: 7'} disabled=${d.continuous} onChange=${v => up('durDays', v)} />`
+          : html`<${Field} label="Término" type="date" value=${d.continuous ? '' : d.end || ''} disabled=${d.continuous} onChange=${v => up('end', v)} />`}
+      </div>
+      ${err.end && html`<p className="ferr" role="alert">${err.end}</p>`}
+      <${Check} label="Uso contínuo, sem data para término" checked=${d.continuous} onChange=${v => up('continuous', v)} />
+    </section>`}
+
+    <section className="fsec">
+      <${C.SectionHeader} title="Frequência e horários" />
+      <${Opts} label="Frequência" value=${d.mode} options=${MODES} onChange=${v => up('mode', v)} />
+
+      ${d.mode === 'interval' && html`<div className="fpanel">
+        <div className="ibox">
+          <p className="ibox__t">Configure o intervalo</p>
+          <div className="suffix-row">
+            <${Field} label="Administrar a cada" type="number" inputMode="numeric" min="1" max="24" value=${d.every} placeholder="Ex.: 8" onChange=${v => up('every', v)} error=${err.every} />
+            <span className="suffix">horas</span>
+          </div>
+          <div className="fgrid2">
+            <${Field} label="Início habitual do sono" type="time" value=${d.sleep} onChange=${v => up('sleep', v)} />
+            <${Field} label="Horário habitual de acordar" type="time" value=${d.wake} onChange=${v => up('wake', v)} />
+          </div>
+          ${sug && html`<div className="suggest" aria-live="polite">
+            <div className="suggest__head">
+              <span className="suggest__icon" aria-hidden="true">✦</span>
+              <div><p className="suggest__t">Sugestão de horário</p>
+                <p className="suggest__s">Mais próximo possível com menos interrupções no sono (sono considerado: ${d.sleep}–${d.wake}).</p></div>
+            </div>
+            <div className="suggest__row">
+              <div className="suggest__when"><small>Primeira administração sugerida${sug.date !== TODAY ? `, ${dayWord(sug.date).toLowerCase()}` : ''}</small><b>${sug.time}</b></div>
+              <${C.Button} variant="card" icon=${inUse ? 'check' : undefined} disabled=${inUse} onClick=${useSug}>${inUse ? 'Sugestão em uso' : 'Usar sugestão'}</${C.Button}>
+            </div>
+            <p className="suggest__next">Próximas administrações: ${nextFrom(sug.time, d.every).join(' → ')}${sug.hits ? ` · ${sug.hits} ${sug.hits === 1 ? 'interrupção' : 'interrupções'} em ${SUGGEST_DAYS} dias, o mínimo possível` : ''}</p>
+          </div>`}
+        </div>
+        <${Field} label="Horário da 1ª administração" type="time" value=${d.first} onChange=${v => up('first', v)} error=${err.first} />
+        <p className="fhelp">Use a sugestão ou informe outro horário, como o que a equipe orientou.${!inUse && curHits && curHits.hits ? ` Com ${d.first}, ${curHits.hits} de ${curHits.n} doses dos próximos ${SUGGEST_DAYS} dias interrompem o sono.` : ''}</p>
+      </div>`}
+
+      ${d.mode === 'daily' && html`<div className="fpanel"><${Times} times=${d.times} onChange=${v => up('times', v)} error=${err.times} /></div>`}
+
+      ${d.mode === 'weekdays' && html`<div className="fpanel">
+        <div><p className="flabel">Dias da semana</p>
+          <div className="wdays" role="group" aria-label="Dias da semana">${WEEKDAYS.map(([w, s, full]) => html`<button key=${w} type="button" className="wday" aria-pressed=${d.wdays.includes(w)} aria-label=${full} onClick=${() => toggleWd(w)}>${s}</button>`)}</div>
+          ${err.wdays && html`<p className="ferr" role="alert">${err.wdays}</p>`}
+        </div>
+        <${Times} times=${d.times} onChange=${v => up('times', v)} error=${err.times} />
+      </div>`}
+
+      ${d.mode === 'sos' && html`<div className="fpanel">
+        <${Field} label="Instrução de uso" value=${d.instruction} placeholder="Ex.: se tiver dor, conforme a equipe" onChange=${v => up('instruction', v)} error=${err.instruction} />
+        <div className="suffix-row">
+          <${Field} label="Intervalo mínimo entre doses" type="number" inputMode="numeric" min="1" value=${d.minHours} onChange=${v => up('minHours', v)} error=${err.minHours} />
+          <span className="suffix">horas</span>
+        </div>
+        <p className="info">Fica numa seção própria em Medicamentos. Você registra cada dose avulsa quando usar, sem horários fixos e sem aparecer como atrasada.</p>
+      </div>`}
+
+      ${d.mode === 'once' && html`<div className="fpanel">
+        <div className="fgrid2">
+          <${Field} label="Data" type="date" value=${d.onceDate} onChange=${v => up('onceDate', v)} />
+          <${Field} label="Horário" type="time" value=${d.onceTime} onChange=${v => up('onceTime', v)} />
+        </div>
+        ${err.once && html`<p className="ferr" role="alert">${err.once}</p>`}
+      </div>`}
+
+      ${d.mode === 'cycle' && html`<div className="fpanel">
+        <div className="fgrid2">
+          <${Field} label="Dias de uso" type="number" inputMode="numeric" min="1" value=${d.on} onChange=${v => up('on', v)} />
+          <${Field} label="Dias de pausa" type="number" inputMode="numeric" min="0" value=${d.off} onChange=${v => up('off', v)} />
+        </div>
+        ${err.cycle && html`<p className="ferr" role="alert">${err.cycle}</p>`}
+        <${Times} times=${d.times} onChange=${v => up('times', v)} error=${err.times} />
+      </div>`}
+
+      <p className="fsum" aria-live="polite"><b>Resumo:</b> ${freqSummary(d)}</p>
+    </section>
+
+    <${Check} label="Receber lembrete nos horários" checked=${d.reminder} onChange=${v => up('reminder', v)} />
+    ${orig && html`<button type="button" className="dangerlink" onClick=${del}><${C.Icon} name="lixeira" size=${20} />Excluir medicamento</button>`}
+  </main></${F}>`;
+}
+
+/* ---------- Tela 5: Perfil ---------- */
+function PatientPicker() {
+  const { state, dispatch, toast } = useStore();
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  const ids = Object.keys(state.patients);
+  const active = state.patients[state.activeId];
+  useEffect(() => {
+    const root = ref.current; if (!root) return;
+    const input = root.querySelector('input');
+    if (input) { input.readOnly = true; input.setAttribute('aria-haspopup', 'listbox'); input.setAttribute('aria-expanded', String(open)); input.setAttribute('aria-label', 'Paciente acompanhado'); }
+    root.querySelectorAll('.cu-menu__item').forEach(li => { li.tabIndex = 0; });
+    if (!open) return;
+    const off = e => { if (!root.contains(e.target)) setOpen(false); };
+    document.addEventListener('pointerdown', off);
+    return () => document.removeEventListener('pointerdown', off);
+  });
+  const choose = id => {
+    setOpen(false);
+    if (id !== state.activeId) { dispatch({ type: 'setActive', id }); toast(`Agora você acompanha ${state.patients[id].name}.`); }
+  };
+  const pick = li => choose(ids[[...li.parentNode.children].indexOf(li)]);
+  return html`<div className="picker" ref=${ref}
+    onKeyDown=${e => {
+      const li = e.target.closest('.cu-menu__item');
+      if (li && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(li); }
+      else if (!li && ['Enter', ' ', 'ArrowDown'].includes(e.key)) { e.preventDefault(); setOpen(true); }
+      if (e.key === 'Escape') setOpen(false);
+    }}>
+    <div onClick=${e => { if (e.target.tagName === 'INPUT') setOpen(o => !o); }}>
+      <${C.TextInput} key=${state.activeId} variant="pill" value=${plabel(active)} trailingIcon="abaixo" />
+    </div>
+    ${open && html`<${Tap} className="picker__menu" sel=".cu-menu__item" onTap=${pick}>
+      <${C.DropdownMenu} options=${ids.map(id => plabel(state.patients[id]))} selected=${ids.indexOf(state.activeId)} />
+    </${Tap}>`}
+  </div>`;
+}
+
+/* ---------- Bottom sheet padronizado ---------- */
+function Sheet({ title, onClose, children, footer, leaving }) {
+  const ref = useRef(null);
+  const drag = useRef(null);
+  useEffect(() => { if (ref.current) ref.current.focus({ preventScroll: true }); }, []);
+  // Arrastar para baixo pelo puxador ou pelo título fecha o sheet.
+  const down = e => { if (e.button > 0 || e.target.closest('.sheet__close')) return; drag.current = { y: e.clientY, dy: 0 }; if (e.currentTarget.setPointerCapture) e.currentTarget.setPointerCapture(e.pointerId); };
+  const move = e => { if (!drag.current || !ref.current) return; drag.current.dy = Math.max(0, e.clientY - drag.current.y); ref.current.style.transform = `translateY(${drag.current.dy}px)`; };
+  const up = () => {
+    if (!drag.current || !ref.current) return;
+    const dy = drag.current.dy; drag.current = null;
+    if (dy > 90) { onClose(); return; }
+    const el = ref.current; el.style.transition = 'transform .2s ease'; el.style.transform = '';
+    setTimeout(() => { el.style.transition = ''; }, 220);
+  };
+  return html`<div className=${'scrim scrim--sheet' + (leaving ? ' is-leaving' : '')} onClick=${e => { if (e.target === e.currentTarget) onClose(); }} onKeyDown=${e => { if (e.key === 'Escape') onClose(); }}>
+    <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t" tabIndex="-1" ref=${ref}>
+      <div className="sheet__grab" onPointerDown=${down} onPointerMove=${move} onPointerUp=${up} onPointerCancel=${up}>
+      <button type="button" className="sheet__handle" aria-label="Fechar" onClick=${() => { if (!drag.current) onClose(); }}></button>
+      <div className="sheet__head">
+        <h2 id="sheet-t" className="sheet__t">${title}</h2>
+        <button type="button" className="hdr__icon sheet__close" aria-label="Fechar" onClick=${onClose}><span aria-hidden="true">✕</span></button>
+      </div>
+      </div>
+      <div className="sheet__body">${children}</div>
+      ${footer && html`<div className="sheet__foot">${React.createElement(F, null, ...[].concat(footer))}</div>`}
+    </div>
+  </div>`;
+}
+
+const Detail = ({ rows }) => html`<dl className="dlist">${rows.filter(r => r[1]).map(([k, v]) => html`<div key=${k}><dt>${k}</dt><dd>${v}</dd></div>`)}</dl>`;
+const initials = n => n.trim().split(/\s+/).slice(0, 2).map(x => x[0]).join('').toUpperCase();
+const PERM = { edit: 'Pode editar registros', view: 'Apenas visualizar' };
+const PERM_HELP = { edit: 'Marca doses, registra no diário da criança e edita eventos da jornada.', view: 'Vê lembretes, diário e jornada, sem alterar nada.' };
+const RELATIONS = ['Mãe', 'Pai', 'Avó', 'Avô', 'Tia', 'Tio', 'Irmã', 'Irmão', 'Madrinha', 'Padrinho', 'Amigo ou amiga da família', 'Outro'];
+const journeyLine = p => (p.cycles.length ? `${typeName(p.cycles[0].type)}, ciclo ${Math.min(p.treatment.current, p.cycles.length)} de ${p.cycles.length}` : 'Jornada ainda não configurada');
+
+/* ---------- Formulário: paciente (cadastrar, ver e editar) ---------- */
+const countType = (p, t) => p.cycles.filter(c => c.type === t).length;
+// Ciclos que já começaram (concluídos ou em andamento) não podem ser removidos pelo formulário.
+const lockedType = (p, t) => p.cycles.filter((c, i) => c.type === t && i + 1 <= p.treatment.current).length;
+function adjustCycles(p, want) {
+  const cycles = [...p.cycles];
+  ['quimio', 'radio'].forEach(t => {
+    let have = cycles.filter(c => c.type === t).length;
+    while (have > want[t]) {
+      let idx = -1;
+      for (let i = cycles.length - 1; i >= 0; i--) if (cycles[i].type === t && i + 1 > p.treatment.current) { idx = i; break; }
+      if (idx < 0) break;
+      cycles.splice(idx, 1); have--;
+    }
+    while (have < want[t]) {
+      const last = cycles[cycles.length - 1];
+      cycles.push(mkCycle(t, last ? addDays(fromKey(cycleStart(last)), TPL[last.type].len) : NOW, 0)); have++;
+    }
+  });
+  return cycles;
+}
+
+function PatientForm() {
+  const { state, dispatch, back, ctx, toast, ask } = useStore();
+  const orig = ctx.patientId ? state.patients[ctx.patientId] : null;
+  const active = orig && state.activeId === orig.id;
+  const [d, setD] = useState(() => (orig
+    ? { name: orig.name, age: String(orig.age), diagnosis: orig.diagnosis || '', art: orig.art, quimio: String(countType(orig, 'quimio')), radio: String(countType(orig, 'radio')), follow: false }
+    : { name: '', age: '', diagnosis: '', art: 'o', quimio: '0', radio: '0', follow: true }));
+  const [err, setErr] = useState({});
+  const up = (k, v) => { setD(x => ({ ...x, [k]: v })); setErr(e => (e[ERR_ALIAS[k] || k] ? omit(e, ERR_ALIAS[k] || k) : e)); };
+  const count = Object.keys(state.patients).length;
+  const nm = d.name.trim().split(/\s+/)[0] || (d.art === 'a' ? 'Helena' : 'Lucas');
+  const save = () => {
+    const e = {};
+    if (!d.name.trim()) e.name = 'Informe o nome.';
+    if (!(d.age !== '' && Number.isInteger(+d.age) && +d.age >= 0 && +d.age <= 21)) e.age = 'Informe a idade em anos, de 0 a 21.';
+    ['quimio', 'radio'].forEach(t => {
+      const v = d[t];
+      if (!(v !== '' && Number.isInteger(+v) && +v >= 0 && +v <= 40)) e[t] = 'Use um número de 0 a 40.';
+      else if (orig && +v < lockedType(orig, t)) e[t] = `Já há ${lockedType(orig, t)} ${lockedType(orig, t) === 1 ? 'ciclo' : 'ciclos'} de ${typeName(t).toLowerCase()} iniciados. Use pelo menos esse número.`;
+    });
+    setErr(e);
+    if (Object.keys(e).length) { toast(GENTLE); focusFirstError(); return; }
+    const base = orig || { id: uid('p'), treatment: { current: 1 }, cycles: [], meds: [], sosLog: [], appts: [], done: {} };
+    const patient = { ...base, name: d.name.trim(), age: +d.age, diagnosis: d.diagnosis.trim(), art: d.art };
+    patient.cycles = adjustCycles(base, { quimio: +d.quimio, radio: +d.radio });
+    dispatch({ type: 'patientSave', patient });
+    if (d.follow) dispatch({ type: 'setActive', id: patient.id });
+    const total = patient.cycles.length;
+    toast(orig ? `Dados ${patient.art === 'a' ? 'da' : 'do'} ${patient.name} atualizados.`
+      : `${patient.name} entrou no grupo${total ? ` com ${total} ${total === 1 ? 'ciclo' : 'ciclos'} na jornada` : ''}.`);
+    back();
+  };
+  const remove = () => ask({ title: `Remover ${orig.name} do grupo?`, body: 'A jornada, os medicamentos e o diário desta criança saem do aplicativo. Essa ação não pode ser desfeita.', yes: 'Remover',
+    onYes: () => { dispatch({ type: 'patientDelete', id: orig.id }); toast(`${orig.name} foi removido do grupo.`); back(); } });
+  const sum = (+d.quimio || 0) + (+d.radio || 0);
+  return html`<${F}>
+  <${FormTop} title=${orig ? 'Configurar paciente' : 'Novo paciente'} onSave=${save} />
+  <main className="body form">
+    ${orig && html`<div className="who"><span className="who__av" aria-hidden="true">${initials(orig.name)}</span>
+      <div><p className="who__n">${orig.name}</p><p className="who__s">${active ? 'Acompanhando agora' : journeyLine(orig)}</p></div></div>`}
+    <section className="fsec">
+      <${C.SectionHeader} title="Identificação" />
+      <${Field} label="Nome" value=${d.name} placeholder="Ex.: Pedro" onChange=${v => up('name', v)} error=${err.name} />
+      <${Field} label="Idade (anos)" type="number" inputMode="numeric" min="0" max="21" value=${d.age} placeholder="Ex.: 7" onChange=${v => up('age', v)} error=${err.age} />
+      <${Field} label="Diagnóstico ou protocolo" value=${d.diagnosis} placeholder="Opcional, como a equipe informou" onChange=${v => up('diagnosis', v)} />
+      <div><p className="flabel">Como o app se refere</p>
+        <${Opts} label="Como o app se refere" value=${d.art} onChange=${v => up('art', v)} options=${[['o', `Ele (o ${nm})`, 'perfil'], ['a', `Ela (a ${nm})`, 'perfil']]} /></div>
+    </section>
+    <section className="fsec">
+      <${C.SectionHeader} title="Ciclos indicados" subtitle="Quantos ciclos a equipe indicou para cada tratamento. Um deles pode ficar em 0." />
+      <div className="fgrid2">
+        <${Field} label="Quimioterapia" type="number" inputMode="numeric" min="0" max="40" value=${d.quimio} onChange=${v => up('quimio', v)} error=${err.quimio} />
+        <${Field} label="Radioterapia" type="number" inputMode="numeric" min="0" max="40" value=${d.radio} onChange=${v => up('radio', v)} error=${err.radio} />
+      </div>
+      <p className="fsum" aria-live="polite"><b>Jornada:</b> ${sum ? `${sum} ${sum === 1 ? 'ciclo' : 'ciclos'} no total${+d.quimio && +d.radio ? ', primeiro quimioterapia e depois radioterapia' : ''}. Cada ciclo já vem com consulta, aplicação, exame e avaliação, e você ajusta datas e eventos depois.` : 'Sem ciclos por enquanto. Você pode montar a jornada depois.'}</p>
+      ${orig && html`<p className="fhelp">Ciclos que já começaram ficam como estão. Ao reduzir o número, saem os ciclos planejados do fim da jornada.</p>`}
+    </section>
+    ${!active && html`<${Check} label=${orig ? 'Passar a acompanhar este paciente' : 'Acompanhar este paciente agora'} checked=${d.follow} onChange=${v => up('follow', v)} />`}
+    ${orig && count > 1 && html`<button type="button" className="dangerlink" onClick=${remove}><${C.Icon} name="lixeira" size=${20} />Remover do grupo</button>`}
+  </main></${F}>`;
+}
+
+/* ---------- Formulário: cuidador da rede de apoio ---------- */
+function CarerForm() {
+  const { state, dispatch, back, ctx, toast, ask } = useStore();
+  const orig = ctx.carerId ? state.group.find(g => g.id === ctx.carerId) : null;
+  const known = r => RELATIONS.includes(r);
+  const [d, setD] = useState(() => (orig
+    ? { name: orig.name, relation: known(orig.relation) ? orig.relation : 'Outro', other: known(orig.relation) ? '' : orig.relation, contact: orig.contact || '', perm: orig.perm }
+    : { name: '', relation: '', other: '', contact: '', perm: 'view' }));
+  const [err, setErr] = useState({});
+  const up = (k, v) => { setD(x => ({ ...x, [k]: v })); setErr(e => (e[ERR_ALIAS[k] || k] ? omit(e, ERR_ALIAS[k] || k) : e)); };
+  const save = () => {
+    const e = {};
+    if (!d.name.trim()) e.name = 'Informe o nome.';
+    if (!d.relation) e.relation = 'Escolha o vínculo.';
+    if (d.relation === 'Outro' && !d.other.trim()) e.other = 'Conte qual é o vínculo.';
+    setErr(e);
+    if (Object.keys(e).length) { toast(GENTLE); focusFirstError(); return; }
+    const carer = { ...(orig || { id: uid('g'), pending: true }), name: d.name.trim(), relation: d.relation === 'Outro' ? d.other.trim() : d.relation, contact: d.contact.trim(), perm: orig && orig.self ? 'edit' : d.perm };
+    dispatch({ type: 'carerSave', carer });
+    toast(orig ? 'Dados atualizados.' : `${carer.name} foi adicionado à rede de apoio. O convite fica pendente até ser aceito.`);
+    back();
+  };
+  const remove = () => ask({ title: `Remover ${orig.name} da rede de apoio?`, body: 'Essa pessoa deixa de ver e registrar os cuidados do grupo. Você pode convidar de novo depois.', yes: 'Remover',
+    onYes: () => { dispatch({ type: 'carerDelete', id: orig.id }); toast(`${orig.name} saiu da rede de apoio.`); back(); } });
+  return html`<${F}>
+  <${FormTop} title=${orig ? (orig.self ? 'Meus dados' : 'Configurar cuidador') : 'Novo cuidador'} onSave=${save} />
+  <main className="body form">
+    ${orig && html`<div className="who"><span className="who__av who__av--carer" aria-hidden="true">${initials(orig.name)}</span>
+      <div><p className="who__n">${orig.name}${orig.self ? ' (você)' : ''}</p><p className="who__s">${orig.self ? 'Administradora do grupo' : orig.pending ? 'Convite pendente' : 'Ativo no grupo'}</p></div></div>`}
+    <section className="fsec">
+      <${C.SectionHeader} title="Identificação" />
+      <${Field} label="Nome completo" value=${d.name} placeholder="Ex.: Maria Alves" onChange=${v => up('name', v)} error=${err.name} />
+      <${Select} label="Vínculo ou parentesco" value=${d.relation} options=${RELATIONS.map(r => ({ value: r, label: r }))} onChange=${v => up('relation', v)} />
+      ${err.relation && html`<p className="ferr" role="alert">${err.relation}</p>`}
+      ${d.relation === 'Outro' && html`<${Field} label="Qual vínculo?" value=${d.other} placeholder="Ex.: vizinha, professora" onChange=${v => up('other', v)} error=${err.other} />`}
+      <${Field} label="E-mail ou telefone" value=${d.contact} placeholder="Opcional, para o convite" onChange=${v => up('contact', v)} />
+    </section>
+    <section className="fsec">
+      <${C.SectionHeader} title="Permissão" />
+      ${orig && orig.self
+        ? html`<p className="info">Você é a administradora do grupo e tem todas as permissões.</p>`
+        : html`<${F}><${Opts} label="Permissão" value=${d.perm} onChange=${v => up('perm', v)} cols="1" options=${[['edit', PERM.edit, 'editar'], ['view', PERM.view, 'diario']]} />
+          <p className="fhelp">${PERM_HELP[d.perm]}</p></${F}>`}
+    </section>
+    ${orig && !orig.self && html`<button type="button" className="dangerlink" onClick=${remove}><${C.Icon} name="lixeira" size=${20} />Remover da rede de apoio</button>`}
+  </main></${F}>`;
+}
+
+/* ---------- Sheet: troca rápida de paciente (Início) ---------- */
+function SwitchSheet({ onClose, leaving }) {
+  const { state, dispatch, toast, nav } = useStore();
+  const list = Object.values(state.patients);
+  return html`<${Sheet} title="Quem você está acompanhando?" leaving=${leaving} onClose=${onClose} footer=${html`
+    <button type="button" className="btn2" onClick=${() => nav('paciente-form', { ctx: { patientId: null } })}>Novo paciente</button>
+    <button type="button" className="btn2" onClick=${() => { onClose(); nav('perfil'); }}>Gerenciar</button>`}>
+    <p className="fhelp">Diário, jornada e medicamentos passam a mostrar os dados de quem você escolher.</p>
+    <div className="plist" role="radiogroup" aria-label="Paciente ativo">
+      ${list.map(x => html`<button key=${x.id} type="button" role="radio" aria-checked=${state.activeId === x.id} className="prow"
+        onClick=${() => { if (state.activeId !== x.id) { dispatch({ type: 'setActive', id: x.id }); toast(`Agora você acompanha ${x.name}.`); } onClose(); }}>
+        <span className="who__av" aria-hidden="true">${initials(x.name)}</span>
+        <span className="prow__txt"><b>${x.name}</b><span>${x.age} anos · ${journeyLine(x)}</span></span>
+        <span className="prow__radio" aria-hidden="true">${state.activeId === x.id && html`<${C.Icon} name="check" size=${20} />`}</span>
+      </button>`)}
+    </div>
+  </${Sheet}>`;
+}
+
+function SheetHost() {
+  const { sheet, openSheet } = useStore();
+  const [shown, leaving] = useExit(sheet, 240);
+  if (!shown) return null;
+  const close = () => openSheet(null);
+  const key = `${shown.kind}-${shown.id || 'new'}`;
+  if (shown.kind === 'switch') return html`<${SwitchSheet} key=${key} leaving=${leaving} onClose=${close} />`;
+  return null;
+}
+
+/* ---------- Tela 5: Perfil ---------- */
+function Perfil() {
+  const { state, dispatch, toast, ask, nav } = useStore();
+  const p = state.patients[state.activeId];
+  const pats = Object.values(state.patients);
+  const FORM = { patient: ['paciente-form', 'patientId'], carer: ['cuidador-form', 'carerId'] };
+  const open = (kind, id) => nav(FORM[kind][0], { ctx: { [FORM[kind][1]]: id } });
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!ref.current) return;
+    ref.current.querySelectorAll('.rows-click .cu-row__title').forEach(t => {
+      t.setAttribute('role', 'button'); t.tabIndex = 0;
+      t.setAttribute('aria-label', `Ver e editar ${t.firstChild ? t.firstChild.textContent : ''}`);
+    });
+  });
+  const rowAct = (list, kind, del) => (t, e) => {
+    const row = t.closest('.cu-row'); const item = list[[...row.parentNode.children].indexOf(row)];
+    if (!t.classList.contains('cu-iconbtn') || t.getAttribute('aria-label') === 'Editar') open(kind, item.id);
+    else del(item);
+  };
+  const keyOpen = e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('cu-row__title')) { e.preventDefault(); e.target.click(); } };
+  const delPatient = x => ask({ title: `Remover ${x.name} do grupo?`, body: 'A jornada, os medicamentos e o diário desta criança saem do aplicativo. Essa ação não pode ser desfeita.', yes: 'Remover',
+    onYes: () => { dispatch({ type: 'patientDelete', id: x.id }); toast(`${x.name} foi removido do grupo.`); } });
+  const delCarer = g => ask({ title: `Remover ${g.name} da rede de apoio?`, body: 'Essa pessoa deixa de ver e registrar os cuidados do grupo. Você pode convidar de novo depois.', yes: 'Remover',
+    onYes: () => { dispatch({ type: 'carerDelete', id: g.id }); toast(`${g.name} saiu da rede de apoio.`); } });
+  const carerDetail = g => `· ${g.self ? 'você, administradora' : `${g.relation.toLowerCase()}, ${g.perm === 'edit' ? 'pode editar' : 'só visualiza'}${g.pending ? ', convite pendente' : ''}`}`;
+  return html`<${F}>
+  <${Header} title="Meu Perfil">
+    <div className="me">
+      <div className="me__txt">
+        <h2 className="hdr__h">Olá, ${state.caregiver.full}</h2>
+        <p className="hdr__lead">Este é o espaço do seu grupo de cuidado.</p>
+      </div>
+      <span className="me__av" role="img" aria-label=${`Foto de perfil de ${state.caregiver.full}`}>${state.caregiver.full.trim().charAt(0).toUpperCase()}</span>
+    </div>
+  </${Header}>
+  <main className="body" ref=${ref} onKeyDown=${keyOpen}>
+    <${Section} title="Paciente acompanhado" subtitle="Lembretes, diário, jornada e medicamentos mostram os dados de quem você escolher.">
+      <${PatientPicker} />
+    </${Section}>
+    <${Section} title="Pacientes do grupo" subtitle="Toque no nome para ver e editar os dados.">
+      <${Tap} className="stack rows-click" sel=".cu-iconbtn, .cu-row__title" onTap=${rowAct(pats, 'patient', delPatient)}>
+        ${pats.map(x => html`<${C.ListRow} key=${x.id} title=${x.name} detail=${`· ${x.age} anos${x.id === p.id ? ', acompanhando' : ''}`} onDelete=${pats.length > 1 ? undefined : false} />`)}
+      </${Tap}>
+      <${C.Button} variant="primary" onClick=${() => open('patient', null)}>Adicionar paciente</${C.Button}>
+    </${Section}>
+    <${Section} title="Rede de apoio" subtitle="Quem pode ver e registrar os cuidados. Toque no nome para ver e editar.">
+      <${Tap} className="stack rows-click" sel=".cu-iconbtn, .cu-row__title" onTap=${rowAct(state.group, 'carer', delCarer)}>
+        ${state.group.map(g => html`<${C.ListRow} key=${g.id} title=${g.name} detail=${carerDetail(g)} onDelete=${g.self ? false : undefined} />`)}
+      </${Tap}>
+      <${C.Button} variant="primary" onClick=${() => open('carer', null)}>Adicionar cuidador</${C.Button}>
+    </${Section}>
+  </main></${F}>`;
+}
+
+/* ---------- Início: todos os lembretes do dia (Lembretes.png) ---------- */
+function Lembretes() {
+  const { state, dispatch, nav, toast } = useStore();
+  const p = state.patients[state.activeId];
+  const rem = reminders(p);
+  const meds = rem.filter(r => r.kind === 'medicacao'), comps = rem.filter(r => r.kind === 'compromisso');
+  const pending = rem.filter(r => !r.done).length;
+  const doneAll = (list, noun) => {
+    const keys = list.filter(r => !r.done).map(r => r.key);
+    if (!keys.length) { toast(`Tudo já estava concluído em ${noun}.`); return; }
+    dispatch({ type: 'doneMany', keys });
+    toast(`${keys.length} ${keys.length === 1 ? 'item concluído' : 'itens concluídos'} em ${noun}.`);
+  };
+  const N = p.cycles.length;
+  return html`<${F}>
+  <${Header} title="Meus Lembretes" mascot=${ART.home} mascotClass="m-cont">
+    <p className="hdr__date">${DATE_LABEL}</p>
+    <h2 className="hdr__h">O dia de hoje</h2>
+    <p className="hdr__lead">${pending ? `Você tem ${pending} ${pending === 1 ? 'cuidado previsto' : 'cuidados previstos'}.` : 'Tudo certo por hoje. Hora de descansar.'}</p>
+  </${Header}>
+  <main className="body">
+    <${Section} title="Medicamentos" link=${meds.length ? 'concluir todos' : undefined} onLink=${meds.length ? () => doneAll(meds, 'medicamentos') : undefined}>
+      ${meds.length ? html`<div className="stack">${meds.map(r => html`<${Reminder} key=${r.key} r=${r} />`)}</div>`
+        : html`<p className="empty">Nenhuma dose prevista para hoje.</p>`}
+      <button type="button" className="btn2 btn2--wide" onClick=${() => nav('med-form', { ctx: { medId: null } })}>Adicionar medicamento</button>
+    </${Section}>
+    <${Section} title="Compromissos" link=${comps.length ? 'concluir todos' : undefined} onLink=${comps.length ? () => doneAll(comps, 'compromissos') : undefined}>
+      ${comps.length ? html`<div className="stack">${comps.map(r => html`<${Reminder} key=${r.key} r=${r} />`)}</div>`
+        : html`<p className="empty">Nenhum compromisso para hoje.</p>`}
+      <button type="button" className="btn2 btn2--wide" onClick=${() => (N ? nav('evento', { ctx: { cycle: Math.min(p.treatment.current, N), eventId: null } }) : nav('jornada'))}>Adicionar evento</button>
+    </${Section}>
+  </main></${F}>`;
+}
+
+/* ---------- Painel de revisão ---------- */
+function Panel({ tab }) {
+  const { state, dispatch, nav } = useStore();
+  return html`<aside className="panel" aria-label="Painel de revisão">
+    <div>
+      <h1>Cuidô</h1>
+      <p className="panel__lead">Protótipo interativo · Etapa 4 de 4: Perfil, troca de paciente e polimento final.</p>
+    </div>
+    <div>
+      <h2>Telas</h2>
+      <div className="pnav">${TABS.map(([id, label], i) => html`<button key=${id} type="button" aria-current=${tab === id ? 'page' : undefined} onClick=${() => nav(id)}>${i + 1}. ${label}</button>`)}</div>
+    </div>
+    <div>
+      <h2>Paciente ativo</h2>
+      <div className="pseg">${Object.values(state.patients).map(x => html`<button key=${x.id} type="button" aria-pressed=${state.activeId === x.id} onClick=${() => dispatch({ type: 'setActive', id: x.id })}>${plabel(x)}</button>`)}</div>
+    </div>
+    <div>
+      <h2>Nesta etapa</h2>
+      <ul className="pnotes">
+        <li><b>Perfil:</b> pacientes (com ciclos indicados de quimio e radio) e rede de apoio em telas de formulário, com Cancelar e Salvar no topo.</li>
+        <li><b>Troca rápida:</b> toque em "Acompanhando" no topo da Início para mudar o paciente ativo.</li>
+        <li><b>Polimento:</b> toda ação dá retorno, estados vazios orientam o próximo passo e não há botão sem ação.</li>
+      </ul>
+    </div>
+    <p className="psample">Dados fictícios para demonstração.</p>
+  </aside>`;
+}
+
+/* ---------- App ---------- */
+const SCREENS = { inicio: Inicio, diario: Diario, jornada: Jornada, medicamento: Medicamento, perfil: Perfil, notas: Notas, conteudos: Conteudos, eventos: Eventos, evento: EventoForm, 'med-form': MedForm, lembretes: Lembretes, 'paciente-form': PatientForm, 'cuidador-form': CarerForm };
+const SUB = { 'paciente-form': 'perfil', 'cuidador-form': 'perfil', notas: 'diario', conteudos: 'inicio', lembretes: 'inicio', eventos: 'jornada', evento: 'jornada', 'med-form': 'medicamento' };
+const isContent = r => r.startsWith('conteudo-') && CONTENT.some(c => 'conteudo-' + c.id === r);
+const readHash = () => { const h = (location.hash || '').slice(1); return SCREENS[h] || isContent(h) ? h : 'inicio'; };
+const tabOf = r => SUB[r] || (isContent(r) ? 'inicio' : r);
+
+function StatusBar({ dark }) {
+  return html`<div className=${'sbar' + (dark ? ' sbar--dark' : '')} aria-hidden="true"><span>9:41</span>
+    <svg width="74" height="13" viewBox="0 0 74 13" fill="currentColor">
+      <rect x="0" y="8" width="3" height="5" rx="1" /><rect x="5" y="5.5" width="3" height="7.5" rx="1" /><rect x="10" y="3" width="3" height="10" rx="1" /><rect x="15" y="0" width="3" height="13" rx="1" />
+      <path d="M33 3.2a9.6 9.6 0 0 1 6.6 2.6l1.3-1.3A11.4 11.4 0 0 0 33 1.4a11.4 11.4 0 0 0-7.9 3.1l1.3 1.3A9.6 9.6 0 0 1 33 3.2Zm0 3.6a6 6 0 0 1 4.1 1.6l1.3-1.3a7.8 7.8 0 0 0-10.8 0l1.3 1.3A6 6 0 0 1 33 6.8Zm0 3.6c.6 0 1.2.2 1.6.6L33 12.6 31.4 11c.4-.4 1-.6 1.6-.6Z" />
+      <rect x="47.5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".45" /><rect x="49.5" y="2.5" width="19" height="8" rx="2" /><rect x="71.5" y="4.5" width="2" height="4" rx="1" opacity=".45" />
+    </svg></div>`;
+}
+
+function App() {
+  const [state, dispatch] = useReducer(reducer, INITIAL);
+  const [tab, setTab] = useState(readHash);
+  const [msg, setMsg] = useState(null);
+  const [hist, setHist] = useState([]);
+  const [ctx, setCtx] = useState({});
+  const [dlg, setDlg] = useState(null);
+  const [sheet, setSheet] = useState(null);
+  useEffect(() => { const f = () => setTab(readHash()); window.addEventListener('hashchange', f); return () => window.removeEventListener('hashchange', f); }, []);
+  // Toast: aparece no topo, fica 2,5 s e sai suavemente.
+  useEffect(() => {
+    if (!msg) return;
+    const t = msg.leaving
+      ? setTimeout(() => setMsg(m => (m && m.k === msg.k ? null : m)), 220)
+      : setTimeout(() => setMsg(m => (m && m.k === msg.k ? { ...m, leaving: true } : m)), 2500);
+    return () => clearTimeout(t);
+  }, [msg]);
+  const [pulse, setPulseS] = useState(null);
+  const pulseT = useRef(null);
+  const setPulse = k => { setPulseS(k); clearTimeout(pulseT.current); pulseT.current = setTimeout(() => setPulseS(null), 900); try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {} };
+  const screenRef = useRef(null);
+  const [dlgShown, dlgLeaving] = useExit(dlg, 200);
+  const nav = (t, o = {}) => {
+    setSheet(null);
+    if (o.who) dispatch({ type: 'setWho', who: o.who });
+    if (o.date) dispatch({ type: 'setDate', date: o.date });
+    if (o.ctx) setCtx(o.ctx);
+    if (t === tab) { const el = screenRef.current; if (el && el.scrollTo) el.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    setHist(h => [...h.slice(-19), tab]);
+    go(t);
+  };
+  const go = t => { setTab(t); try { if (location.hash.slice(1) !== t) location.hash = t; } catch (e) {} };
+  const back = () => { const prev = hist[hist.length - 1] || 'inicio'; setHist(h => h.slice(0, -1)); go(prev === tab ? 'inicio' : prev); };
+  const toast = m => setMsg({ m, k: Date.now() });
+  const Screen = isContent(tab) ? Conteudo : SCREENS[tab];
+  const darkBar = ['notas', 'eventos', 'evento', 'med-form', 'paciente-form', 'cuidador-form'].includes(tab) || isContent(tab);
+  return html`<${Store.Provider} value=${{ state, dispatch, nav, back, toast, tab, ctx, setCtx, ask: setDlg, sheet, openSheet: setSheet, pulse, setPulse }}>
+    <div className="stage">
+      <${Panel} tab=${tabOf(tab)} />
+      <div className="device">
+        <div className="screenbox" onClickCapture=${e => { if (e.target.closest('a[href="#"]')) e.preventDefault(); }}>
+          <${StatusBar} dark=${darkBar} />
+          <div className="screen" ref=${screenRef} key=${tab + state.activeId}><${Screen} id=${tab.slice(9)} /></div>
+          <div className="toasts" role="status" aria-live="polite">${msg && html`<div className=${'toast' + (msg.leaving ? ' is-leaving' : '')} key=${msg.k}><span className="toast__icon" aria-hidden="true"><${C.Icon} name="check" size=${18} /></span><span>${msg.m}</span></div>`}</div>
+          <${SheetHost} />
+          ${dlgShown && html`<div className=${'scrim' + (dlgLeaving ? ' is-leaving' : '')} onClick=${e => { if (e.target === e.currentTarget) setDlg(null); }} onKeyDown=${e => { if (e.key === 'Escape') setDlg(null); }}>
+            <div className="dlg" role="alertdialog" aria-modal="true" aria-labelledby="dlg-t" aria-describedby="dlg-b">
+              <h2 id="dlg-t" className="dlg__t">${dlgShown.title}</h2>
+              <p id="dlg-b" className="dlg__b">${dlgShown.body}</p>
+              <div className="dlg__actions">
+                <button type="button" className="btn2" ref=${el => { if (el && !el.dataset.f) { el.dataset.f = '1'; el.focus({ preventScroll: true }); } }} onClick=${() => setDlg(null)}>Cancelar</button>
+                <button type="button" className="btn-danger" onClick=${() => { if (!dlg) return; const f = dlg.onYes; setDlg(null); f(); }}>${dlgShown.yes}</button>
+              </div>
+            </div>
+          </div>`}
+          <${Tap} className="navwrap" sel=".cu-nav__item" onTap=${t => nav(TABS[[...t.parentNode.children].indexOf(t)][0])}>
+            <${C.BottomNav} active=${tabOf(tab)} />
+          </${Tap}>
+        </div>
+      </div>
+    </div>
+  </${Store.Provider}>`;
+}
+
+const fit = () => { if (innerWidth > 480) document.documentElement.style.setProperty('--fit', Math.min(1, (innerHeight - 32) / 868).toFixed(3)); };
+fit(); window.addEventListener('resize', fit);
+
+const rootEl = document.getElementById('root');
+if (!C || !window.ReactDOM) rootEl.innerHTML = '<p class="boot">Não foi possível carregar os componentes do Design System.</p>';
+else ReactDOM.createRoot(rootEl).render(html`<${App} />`);
+}
+</script>
+</body>
+</html>
