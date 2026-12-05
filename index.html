@@ -466,6 +466,254 @@ body{margin:0;background:var(--surface-warm);color:var(--ink);font-family:var(--
 @media (max-width:900px){.panel{display:none}}
 </style>
 
+<style>
+/* Widgets inteligentes (Início) */
+.hdr__top{display:flex;align-items:center;gap:var(--space-sm)}
+.wbtn{flex:none;width:44px;height:44px;padding:0;border:0;border-radius:var(--radius-full);display:grid;place-items:center;background:rgba(255,255,255,.22);color:var(--on-brand-blue);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6);cursor:pointer;transition:transform .15s ease,background-color .2s ease}
+.wbtn:hover{background:rgba(255,255,255,.34)}
+.wbtn:active{transform:scale(.94)}
+.wbtn:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.wgs{display:flex;flex-direction:column;gap:var(--space-md)}
+.wg{position:relative;display:flex;flex-direction:column;gap:var(--space-md);padding:var(--space-lg);border-radius:var(--radius-xl);border:1px solid var(--hairline);background:var(--surface-warm);box-shadow:var(--shadow-card);transition:background-color .45s ease,border-color .45s ease}
+.wg--med.is-done{background:var(--block-lime-soft);border-color:var(--block-lime)}
+.wg--jor{background:var(--tint-blue);border-color:var(--block-blue)}
+.wg__head{display:flex;align-items:center;gap:var(--space-md)}
+.wg__ico{flex:none;width:40px;height:40px;border-radius:var(--radius-full);display:grid;place-items:center;background:var(--block-lilac);color:var(--ink-purple);transition:background-color .4s ease}
+.wg--jor .wg__ico{background:var(--block-blue);color:var(--ink)}
+.wg--med.is-done .wg__ico{background:var(--block-lime);color:var(--ink)}
+.wg__pop{display:grid;animation:checkPop .45s cubic-bezier(.2,.9,.3,1.3)}
+.wg__ht{flex:1}
+.wg__eyebrow{margin:0;font:600 13px/1.25 var(--font-sans);color:var(--ink-soft)}
+.wg__title{margin:2px 0 0;font:800 19px/1.2 var(--font-display);color:var(--ink)}
+.wg__more{flex:none;min-height:44px;padding:0 4px;margin-right:-4px;border:0;background:none;color:var(--ink);font:600 14px/1 var(--font-sans);text-decoration:underline;cursor:pointer}
+.wg__alert{display:flex;align-items:center;gap:10px;margin:0;padding:9px 12px;border-radius:var(--radius-md);background:var(--tint-peach);color:var(--ink);font:600 14px/1.35 var(--font-sans);animation:enter .3s ease-out}
+.wg__alert::before{content:'';flex:none;width:8px;height:8px;border-radius:var(--radius-full);background:var(--block-peach);animation:breathe 2.6s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.6);opacity:.55}}
+.wg__focus{position:relative}
+.wg__next{display:flex;align-items:center;gap:var(--space-md)}
+.wg__time{flex:none;min-width:88px;padding:10px 12px;border-radius:var(--radius-lg);background:var(--tint-lilac);color:var(--ink-purple);display:flex;flex-direction:column;align-items:center;gap:3px}
+.wg__time b{font:900 24px/1 var(--font-display)}
+.wg__time small{font:600 12px/1.2 var(--font-sans);white-space:nowrap}
+.wg__name{margin:0;font:800 18px/1.25 var(--font-display);color:var(--ink)}
+.wg__dose{margin:2px 0 0;font:600 15px/1.3 var(--font-sans);color:var(--ink)}
+.wg__tip{margin:4px 0 0;font:var(--text-caption);color:var(--ink-soft)}
+.wg__flash{position:absolute;inset:-2px;display:flex;align-items:center;gap:var(--space-md);padding:0 var(--space-md);border-radius:var(--radius-lg);background:var(--block-lime);color:var(--ink);font:500 15px/1.3 var(--font-sans);animation:wflash 1.3s ease forwards}
+@keyframes wflash{0%{opacity:0;transform:scale(.97)}12%{opacity:1;transform:none}72%{opacity:1}100%{opacity:0}}
+.wg__ck{flex:none;width:36px;height:36px;border-radius:var(--radius-full);display:grid;place-items:center;background:var(--brand-green);color:var(--block-lime);animation:checkPop .45s cubic-bezier(.2,.9,.3,1.3)}
+.wg__btns{display:flex;flex-wrap:wrap;gap:var(--space-sm)}
+.wg__go{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 var(--space-lg);border:0;border-radius:var(--radius-pill);background:var(--brand-green);color:var(--block-lime);font:700 16px/1 var(--font-sans);cursor:pointer;transition:transform .15s ease}
+.wg__go--sm{font-size:15px;padding:0 14px}
+.wg__alt{flex:0 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 var(--space-lg);border:1.5px solid var(--ink);border-radius:var(--radius-pill);background:var(--canvas);color:var(--ink);font:700 15px/1 var(--font-sans);cursor:pointer;transition:transform .15s ease}
+.wg__alt--wide{width:100%}
+.wg__go:active,.wg__alt:active{transform:scale(.97)}
+.wg__go:focus-visible,.wg__alt:focus-visible,.wg__more:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.wg__after{margin:0;font:var(--text-caption);color:var(--ink-soft)}
+.wg__after b{color:var(--ink)}
+.wg__prog{display:flex;flex-direction:column;gap:6px}
+.wg__progrow{display:flex;justify-content:space-between;gap:var(--space-sm);font:var(--text-caption);color:var(--ink)}
+.wg__segs{display:flex;gap:4px}
+.wg__segs i{flex:1;height:8px;border-radius:var(--radius-pill);background:var(--canvas);box-shadow:inset 0 0 0 1px var(--hairline);transition:background-color .45s ease,box-shadow .45s ease}
+.wg__segs i.is-on{background:var(--brand-green);box-shadow:none}
+.wg__cele{display:flex;flex-direction:column;gap:var(--space-md);animation:enter .4s ease-out}
+.wg__celet{margin:0;font:15px/1.45 var(--font-sans);color:var(--ink-body)}
+.trail{position:relative;display:flex;justify-content:space-between;align-items:center;padding:0 2px}
+.trail::before{content:'';position:absolute;left:16px;right:16px;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:var(--canvas)}
+.trail__fill{position:absolute;left:16px;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:var(--brand-green);transition:width .5s ease}
+.trail__stop{position:relative;z-index:1;width:28px;height:28px;border-radius:var(--radius-full);display:grid;place-items:center;background:var(--canvas);border:2px solid var(--block-blue);color:var(--ink);transition:background-color .35s ease,border-color .35s ease}
+.trail__stop.is-done{background:var(--block-lime);border-color:var(--brand-green)}
+.trail__stop.is-next{border-color:var(--brand-green);box-shadow:0 0 0 4px rgba(1,87,79,.14)}
+.trail__stop.is-pop{animation:checkPop .45s cubic-bezier(.2,.9,.3,1.3)}
+.wg__evt{display:flex;flex-direction:column;gap:6px;padding:var(--space-md) var(--space-lg);border-radius:var(--radius-lg);background:var(--canvas);border:1px solid var(--block-blue)}
+.wg__evth{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.wg__evtt{margin:0;font:800 17px/1.25 var(--font-display);color:var(--ink)}
+.wg__meta{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font:500 14px/1.35 var(--font-sans);color:var(--ink-body)}
+.wg__meta li{display:flex;align-items:flex-start;gap:8px}
+.wg__meta svg{flex:none;margin-top:1px;color:var(--ink)}
+.wg__trans{display:flex;flex-direction:column;gap:var(--space-sm);padding:var(--space-lg);border-radius:var(--radius-lg);background:var(--block-lime-soft);border:1px solid var(--block-lime);animation:enter .35s ease-out}
+.wg__transt{margin:0;font:var(--text-headline-h3);color:var(--ink)}
+.wg__transb{margin:0 0 4px;font:15px/1.45 var(--font-sans);color:var(--ink-soft)}
+.tag--wait{background:var(--tint-peach);border-color:var(--block-peach);color:var(--ink)}
+.step{scroll-margin-top:16px}
+.sheet__foot>:only-child{grid-column:1/-1}
+.ring{position:relative;display:inline-grid;place-items:center;flex:none}
+.ring svg{position:absolute;inset:0}
+.ring__c{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1}
+.pnav button svg{flex:none}
+
+/* Prévia: tela inicial e tela bloqueada do celular */
+.ios{position:absolute;inset:0;z-index:40;overflow:hidden;color:#fff;outline:none;animation:iosIn .36s cubic-bezier(.2,.8,.2,1)}
+.ios.is-leaving{animation:iosOut .26s ease-in forwards}
+@keyframes iosIn{from{opacity:0;transform:scale(1.05)}}
+@keyframes iosOut{to{opacity:0;transform:scale(1.05)}}
+.ios__wall{position:absolute;inset:0;background:radial-gradient(110% 55% at 0% 0%,#a0daff 0,rgba(160,218,255,0) 60%),radial-gradient(80% 45% at 100% 100%,rgba(220,238,118,.8) 0,rgba(220,238,118,0) 60%),linear-gradient(170deg,#5caae6 0%,#0085f7 52%,#0161b0 100%)}
+.ios__wall::before,.ios__wall::after{content:'';position:absolute;left:-30%;right:-30%;height:70%;border-radius:50% 50% 0 0/20% 20% 0 0}
+.ios__wall::before{top:40%;background:rgba(255,255,255,.08)}
+.ios__wall::after{top:62%;background:rgba(1,87,79,.16)}
+.ios__top{position:absolute;top:52px;left:16px;right:16px;z-index:3;display:flex;align-items:center;gap:8px}
+.ios__seg{flex:1;display:flex;padding:3px;border-radius:var(--radius-pill);background:rgba(255,255,255,.22);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.ios__seg button{flex:1;min-height:38px;border:0;border-radius:var(--radius-pill);background:none;color:#fff;font:700 14px/1 var(--font-sans);cursor:pointer;transition:background-color .2s ease,color .2s ease}
+.ios__seg button[aria-pressed="true"]{background:#fff;color:var(--ink)}
+.ios__x{flex:none;width:44px;height:44px;padding:0;border:0;border-radius:var(--radius-full);display:grid;place-items:center;background:rgba(255,255,255,.22);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font:600 18px/1 var(--font-sans);cursor:pointer}
+.ios__seg button:focus-visible,.ios__x:focus-visible,.lw:focus-visible,.lnote:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.ios__home{position:absolute;top:106px;left:26px;right:26px;display:grid;grid-template-columns:158px 158px;justify-content:space-between;row-gap:10px}
+.ios__slot{display:flex;flex-direction:column;align-items:center;gap:5px}
+.ios__slot--m{grid-column:1/-1}
+.ios__lbl{font:500 12px/1 var(--font-sans);text-shadow:0 1px 3px rgba(0,0,0,.25)}
+.ios__dots{position:absolute;bottom:122px;left:0;right:0;display:flex;justify-content:center;gap:7px}
+.ios__dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.45)}
+.ios__dots i.is-on{background:#fff}
+.ios__dock{position:absolute;left:12px;right:12px;bottom:24px;height:88px;border-radius:32px;background:rgba(255,255,255,.26);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);display:flex;justify-content:space-around;align-items:center}
+.app{width:60px;height:60px;padding:0;border:0;border-radius:15px;display:grid;place-items:center;color:#fff;overflow:hidden}
+.app--g{background:linear-gradient(#5fe07a,#2fbf4f)}
+.app--gray{background:linear-gradient(#b8bcc2,#8a8f96)}
+.app--cuido{background:var(--brand-blue);cursor:pointer;box-shadow:inset 0 0 0 2px rgba(255,255,255,.3);transition:transform .15s ease}
+.app--cuido:active{transform:scale(.92)}
+.app--cuido img{width:74px;height:74px;object-fit:cover;object-position:30% 20%}
+.app--cuido:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.ios__ind{position:absolute;bottom:8px;left:50%;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:#fff;pointer-events:none}
+
+/* Widgets do sistema (pequeno 158×158, médio 338×158) */
+.iw{position:relative;width:158px;height:158px;padding:14px;border-radius:22px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 30px rgba(0,40,80,.25);font-family:var(--font-sans);text-align:left;transition:transform .15s ease}
+.iw:has(>.iw__hit:active){transform:scale(.97)}
+.iw--m{width:338px}
+.iw--med{background:var(--canvas);color:var(--ink)}
+.iw--jor{background:var(--brand-green);color:var(--inverse-ink)}
+.iw__hit{position:absolute;inset:0;z-index:0;padding:0;border:0;border-radius:inherit;background:none;cursor:pointer}
+.iw__hit:focus-visible{outline:none;box-shadow:inset 0 0 0 3px var(--ink-body)}
+.iw--jor .iw__hit:focus-visible{box-shadow:inset 0 0 0 3px var(--block-lime)}
+.iw>:not(.iw__hit){position:relative;z-index:1;pointer-events:none}
+.iw .iw__btn{pointer-events:auto;cursor:pointer;transition:transform .15s ease,background-color .2s ease}
+.iw__btn:active{transform:scale(.93)}
+.iw__btn:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.iw__row{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:22px}
+.iw__app{display:flex;align-items:center;gap:6px;font:700 12px/1 var(--font-sans)}
+.iw__dot{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;background:var(--block-lilac);color:var(--ink-purple)}
+.iw--jor .iw__dot{background:var(--block-lime);color:var(--ink)}
+.iw__count{font:800 13px/1 var(--font-display)}
+.iw__k{margin:8px 0 0;font:700 11px/1.25 var(--font-sans);color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iw__k.is-late{align-self:flex-start;max-width:100%;padding:2px 7px;border-radius:6px;background:var(--tint-peach);color:var(--ink)}
+.iw__big{margin:2px 0 0;font:900 28px/1.05 var(--font-display);color:var(--ink-purple)}
+.iw__big--txt{margin-top:10px;font-size:20px;line-height:1.15;color:var(--ink)}
+.iw__name{margin:3px 0 0;font:800 14px/1.25 var(--font-display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iw__name--lg{margin-top:4px;font-size:16px;white-space:normal}
+.iw__sub{margin:2px 0 0;font:500 12px/1.3 var(--font-sans);color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iw__foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.iw__segs{flex:1;display:flex;gap:3px;max-width:76px}
+.iw__segs i{flex:1;height:6px;border-radius:3px;background:var(--block-lime-soft);transition:background-color .4s ease}
+.iw__segs i.is-on{background:var(--brand-green)}
+.iw__ck{flex:none;width:38px;height:38px;padding:0;border:0;border-radius:var(--radius-full);display:grid;place-items:center;background:var(--brand-green);color:var(--block-lime)}
+.iw .is-ok{background:var(--block-lime)!important;color:var(--ink)!important;animation:checkPop .45s cubic-bezier(.2,.9,.3,1.3)}
+.iw__pill{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:30px;padding:0 10px;border:0;border-radius:var(--radius-pill);font:700 12px/1 var(--font-sans);white-space:nowrap}
+.iw__pill--g{background:var(--brand-green);color:var(--block-lime)}
+.iw__pill--lime{align-self:flex-start;margin-top:auto;background:var(--block-lime);color:var(--ink)}
+.iw__pill--o{background:none;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
+.iw__cols{flex:1;display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;min-height:0}
+.iw__left{display:flex;flex-direction:column;gap:8px;min-width:0}
+.iw__cols--j .iw__left{gap:0}
+.iw__right{display:flex;flex-direction:column;min-width:0}
+.iw__rn{font:900 20px/1 var(--font-display);color:var(--ink)}
+.iw__rs{font:600 11px/1.2 var(--font-sans);color:var(--ink-soft)}
+.iw__t{font:900 26px/1 var(--font-display);color:var(--ink-purple)}
+.iw__line{margin:4px 0 0}
+.iw__take{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:6px;min-height:36px;border:0;border-radius:var(--radius-pill);background:var(--brand-green);color:var(--block-lime);font:700 14px/1 var(--font-sans)}
+.iw__take--o{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.iw__cy{margin:8px 0 0;font:900 17px/1.1 var(--font-display)}
+.iw__ty{margin:2px 0 0;font:600 12px/1.25 var(--font-sans);opacity:.92}
+.iw__ty--sm{margin-top:6px}
+.iw__trail{display:flex;gap:3px;margin-top:6px}
+.iw__trail i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.22);transition:background-color .4s ease}
+.iw__trail i.is-on{background:var(--block-lime)}
+.iw__trail i.is-next{background:rgba(255,255,255,.7)}
+.iw__when{margin:8px 0 0;font:800 13px/1.2 var(--font-sans);color:var(--block-lime)}
+.iw__ev{margin:2px 0 0;font:700 13px/1.25 var(--font-sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iw__card{display:flex;flex-direction:column;min-width:0;padding:10px;border-radius:16px;background:var(--canvas);color:var(--ink)}
+.iw__ck2{margin:0;font:700 11px/1.25 var(--font-sans);color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iw__loc{display:flex;align-items:center;gap:3px}
+.iw__loc svg{flex:none}
+.iw__acts{margin-top:auto;display:flex;gap:6px}
+.iw__acts .iw__pill{flex:1 1 auto;padding:0 8px}
+/* Título do widget = nome do remédio ou do ciclo; menos linhas, mais respiro */
+.iw__app{flex:1;min-width:0}
+.iw__ttl{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:800 13px/1.2 var(--font-display)}
+.iw__big--gap{margin-top:12px}
+.iw--med .iw__k.is-late{margin-top:8px}
+.iw__k.is-late+.iw__big{margin-top:2px}
+.iw__ck{width:36px;height:36px}
+.iw__body{flex:1;display:grid;grid-template-columns:80px minmax(0,1fr);gap:14px;align-items:center;margin-top:8px;min-height:0}
+.iw__body .iw__right{align-self:stretch}
+.iw__line{display:flex;align-items:baseline;gap:8px;margin:4px 0 0}
+.iw__dose{font:700 14px/1 var(--font-sans);color:var(--ink)}
+.iw--jor .iw__trail{margin-top:12px}
+.iw--jor .iw__when{margin-top:12px}
+.iw__ev{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.iw__card--row{flex:1;flex-direction:row;align-items:center;gap:10px;margin-top:12px;padding:8px 8px 8px 12px}
+.iw__ctx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.iw__ctx p{margin:0}
+.iw__stack{flex:none;width:92px;display:flex;flex-direction:column;gap:6px}
+.iw__stack .iw__pill{min-height:28px}
+/* Status da dose: vermelho atrasado, verde agora/daqui a pouco, amarelo em breve */
+.iw__st{align-self:flex-start;max-width:100%;margin:6px 0 0;padding:2px 8px;border-radius:6px;font:700 11px/1.3 var(--font-sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iw__st--late{background:#ffd6d9;color:#8f0014}
+.iw__st--now,.iw__st--soon{background:var(--block-lime);color:var(--ink)}
+.iw__st--next{background:#ffeb99;color:#5a4300}
+.iw__st+.iw__big{margin-top:2px}
+.iw__right .iw__st{margin-top:0}
+/* Jornada pequena: título e trilha no topo, evento ancorado embaixo */
+.iw__evb{margin-top:auto;display:flex;flex-direction:column}
+.iw__evb .iw__when{margin-top:0}
+.iw__evb .iw__ev{font-size:14px}
+.iw__evb .iw__pill--lime{margin-top:8px}
+/* Abas da prévia com três telas */
+.ios__seg button{padding:0 4px;font-size:13px}
+.ios__ind{z-index:2}
+/* Tela de alarme: degradê da moldura azul, hora grande, dois botões pílula */
+.alarm{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;padding:118px 55px 90px;background:linear-gradient(180deg,var(--brand-blue-light) 0%,var(--brand-blue) 100%);color:var(--on-brand-blue);text-align:center;animation:fadeIn .25s ease-out}
+.alarm__t{margin:0;font:900 19px/1.3 var(--font-display)}
+.alarm__mid{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding-bottom:40px}
+.alarm__med{display:flex;align-items:center;justify-content:center;gap:12px;max-width:100%;margin:0;font:500 22px/1.25 var(--font-display)}
+.alarm__ic{flex:none;display:grid;transform-origin:50% 25%;animation:ring 3.2s ease-in-out infinite}
+@keyframes ring{0%,78%,100%{transform:rotate(0)}82%{transform:rotate(-14deg)}86%{transform:rotate(12deg)}90%{transform:rotate(-8deg)}94%{transform:rotate(5deg)}}
+.alarm__nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.alarm__time{margin:0;font:900 96px/1 var(--font-display);letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.alarm__st{margin:12px 0 0;padding:5px 14px;border-radius:var(--radius-pill);font:700 14px/1.3 var(--font-sans)}
+.alarm__st--snz{background:rgba(255,255,255,.24);color:#fff}
+.alarm__ok{width:88px;height:88px;border-radius:var(--radius-full);display:grid;place-items:center;background:var(--block-lime);color:var(--brand-green);animation:checkPop .5s cubic-bezier(.2,.9,.3,1.3)}
+.alarm__h{margin:14px 0 0;font:900 26px/1.2 var(--font-display)}
+.alarm__s{margin:0;font:500 16px/1.4 var(--font-sans)}
+.alarm__acts{width:100%;min-height:190px;display:flex;flex-direction:column;justify-content:flex-end;gap:22px}
+.alarm__btn{width:100%;min-height:84px;padding:0 24px;border:0;border-radius:var(--radius-pill);color:var(--ink-body);font:500 22px/1.2 var(--font-sans);cursor:pointer;transition:transform .15s ease}
+.alarm__btn:active{transform:scale(.97)}
+.alarm__btn:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.alarm__btn--snooze{background:var(--block-lime)}
+.alarm__btn--done{background:var(--tint-blue)}
+
+/* Tela bloqueada */
+.lock{position:absolute;top:100px;left:0;right:0;display:flex;flex-direction:column;align-items:center;text-align:center}
+.lock__date{margin:0;font:700 18px/1.2 var(--font-display);text-shadow:0 1px 8px rgba(0,40,80,.25)}
+.lock__time{margin:0;font:800 88px/1 var(--font-display);letter-spacing:-1px;text-shadow:0 2px 14px rgba(0,40,80,.2)}
+.lock__wg{display:flex;gap:10px;margin-top:14px}
+.lw{border:0;padding:0;color:#fff;background:rgba(255,255,255,.2);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);cursor:pointer;font-family:var(--font-sans);transition:transform .15s ease}
+.lw:active{transform:scale(.95)}
+.lw--c{width:72px;height:72px;border-radius:var(--radius-full);display:grid;place-items:center}
+.lw__n{margin-top:2px;font:800 13px/1 var(--font-display)}
+.lw--r{width:160px;height:72px;border-radius:18px;padding:8px 12px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:2px;text-align:left}
+.lw--r small,.lw--r b,.lw--r span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lw--r small{font:700 11px/1.2 var(--font-sans);opacity:.85}
+.lw--r b{font:800 15px/1.2 var(--font-display)}
+.lw--r span{font:500 12px/1.2 var(--font-sans);opacity:.92}
+.lnotes{position:absolute;left:10px;right:10px;bottom:108px;display:flex;flex-direction:column;gap:8px}
+.lnote{display:flex;align-items:flex-start;gap:10px;width:100%;padding:12px;border:0;border-radius:22px;background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:var(--ink-body);text-align:left;cursor:pointer;font-family:var(--font-sans);animation:enter .35s ease-out}
+.lnote__ic{flex:none;width:38px;height:38px;border-radius:10px;overflow:hidden;background:var(--brand-blue);display:grid;place-items:center}
+.lnote__ic img{width:48px;height:48px;object-fit:cover;object-position:30% 20%}
+.lnote__tx{flex:1;display:flex;flex-direction:column;gap:1px}
+.lnote__h{display:flex;justify-content:space-between;gap:8px;font:700 14px/1.3 var(--font-sans)}
+.lnote__h small{font:500 12px/1.3 var(--font-sans);color:var(--ink-soft)}
+.lnote__b{font:14px/1.35 var(--font-sans);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lfoot{position:absolute;left:46px;right:46px;bottom:40px;display:flex;justify-content:space-between;pointer-events:none}
+.lfoot span{width:50px;height:50px;border-radius:var(--radius-full);display:grid;place-items:center;background:rgba(0,0,0,.2);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+@media (max-width:480px){.ios__home{left:12px;right:12px}.ios__slot--m .iw--m{width:100%}}
+</style>
+
 <div id="root"><p class="boot">Carregando o protótipo do Cuidô…</p></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
@@ -640,9 +888,9 @@ const LUCAS = {
   treatment: { current: 2 },
   cycles: mkCycles('quimio', 10, 2, addDays(NOW, -1), 1),
   meds: [
-    { id: 'ondan', name: 'Ondansetrona', dose: '4 mg', mode: 'interval', every: 12, first: '08:00', sleep: '22:00', wake: '06:00', start: ago(10), end: null, reminder: true },
-    { id: 'poli', name: 'Polivitamínico', dose: '5 ml', mode: 'daily', times: ['12:00'], start: ago(30), end: null, reminder: true },
-    { id: 'vitd', name: 'Vitamina D', dose: '2 gotas', mode: 'weekdays', wdays: [1, 3, 5], times: ['09:00'], start: ago(30), end: null, reminder: true },
+    { id: 'ondan', name: 'Ondansetrona', dose: '4 mg', instruction: 'Para o enjoo, como a equipe orientou.', mode: 'interval', every: 12, first: '08:00', sleep: '22:00', wake: '06:00', start: ago(10), end: null, reminder: true },
+    { id: 'poli', name: 'Polivitamínico', dose: '5 ml', instruction: 'Junto com o almoço.', mode: 'daily', times: ['12:00'], start: ago(30), end: null, reminder: true },
+    { id: 'vitd', name: 'Vitamina D', dose: '2 gotas', instruction: 'Pingar na colher, conforme a receita.', mode: 'weekdays', wdays: [1, 3, 5], times: ['09:00'], start: ago(30), end: null, reminder: true },
     { id: 'dipi', name: 'Dipirona', dose: '250 mg', mode: 'sos', instruction: 'Se tiver dor, conforme a orientação da equipe.', minHours: 6, start: ago(10), end: null, reminder: false }
   ],
   sosLog: [{ id: 'sos1', medId: 'dipi', date: ago(1), time: '15:20' }],
@@ -658,7 +906,7 @@ const HELENA = {
   treatment: { current: 4 },
   cycles: mkCycles('radio', 6, 4, addDays(NOW, -3), 2),
   meds: [
-    { id: 'ondan', name: 'Ondansetrona', dose: '4 mg', mode: 'interval', every: 8, first: '07:00', sleep: '22:00', wake: '06:00', start: ago(20), end: null, reminder: true }
+    { id: 'ondan', name: 'Ondansetrona', dose: '4 mg', instruction: 'Para o enjoo, como a equipe orientou.', mode: 'interval', every: 8, first: '07:00', sleep: '22:00', wake: '06:00', start: ago(20), end: null, reminder: true }
   ],
   sosLog: [],
   appts: [{ id: 'psico', time: '15h30', title: 'Psicóloga' }],
@@ -952,20 +1200,428 @@ function Section({ title, eyebrow, subtitle, link, onLink, children }) {
 }
 
 
+/* ---------- Widgets inteligentes: ícones, relógio e modelos ---------- */
+const Svg = ({ s = 20, w = 2, fill = 'none', children }) => html`<svg width=${s} height=${s} viewBox="0 0 24 24" fill=${fill} stroke=${fill === 'none' ? 'currentColor' : 'none'} strokeWidth=${w} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">${children}</svg>`;
+const PillIcon = ({ s = 22 }) => html`<${Svg} s=${s}><rect x="2.5" y="8.5" width="19" height="7" rx="3.5" transform="rotate(-45 12 12)" /><path d="M9.5 9.5l5 5" /></${Svg}>`;
+const PathIcon = ({ s = 22 }) => html`<${Svg} s=${s}><circle cx="6" cy="18" r="2.2" /><circle cx="18" cy="6" r="2.2" /><path d="M8.2 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.8" /></${Svg}>`;
+const PinIcon = ({ s = 18 }) => html`<${Svg} s=${s}><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z" /><circle cx="12" cy="10" r="2.3" /></${Svg}>`;
+const CalIcon = ({ s = 18 }) => html`<${Svg} s=${s}><rect x="4" y="5" width="16" height="15" rx="3" /><path d="M4 10h16M9 3v4M15 3v4" /></${Svg}>`;
+const CheckI = ({ s = 20 }) => html`<${Svg} s=${s} w=${2.6}><path d="M5 12.5l4.5 4.5L19 7.5" /></${Svg}>`;
+const WidgetsIcon = ({ s = 22 }) => html`<${Svg} s=${s}><rect x="3.5" y="3.5" width="7.5" height="7.5" rx="2.2" /><rect x="13" y="3.5" width="7.5" height="7.5" rx="2.2" /><rect x="3.5" y="13" width="17" height="7.5" rx="2.2" /></${Svg}>`;
+
+function Ring({ pct, size, sw = 8, track, color, children }) {
+  const r = (size - sw) / 2, c = 2 * Math.PI * r, h = size / 2;
+  return html`<span className="ring" style=${{ width: size, height: size }}>
+    <svg width=${size} height=${size} viewBox=${`0 0 ${size} ${size}`} aria-hidden="true">
+      <circle cx=${h} cy=${h} r=${r} fill="none" strokeWidth=${sw} style=${{ stroke: track }} />
+      <circle cx=${h} cy=${h} r=${r} fill="none" strokeWidth=${sw} strokeLinecap="round" strokeDasharray=${c} strokeDashoffset=${c * (1 - pct)}
+        transform=${`rotate(-90 ${h} ${h})`} style=${{ stroke: color, opacity: pct > 0 ? 1 : 0, transition: 'stroke-dashoffset .5s ease' }} />
+    </svg><span className="ring__c">${children}</span></span>`;
+}
+
+// Relógio vivo: os widgets recalculam atraso e "em X min" sozinhos.
+function useNow(ms = 30000) {
+  const [n, setN] = useState(() => toMin(nowHHMM()));
+  useEffect(() => { const iv = setInterval(() => setN(toMin(nowHHMM())), ms); return () => clearInterval(iv); }, []);
+  return n;
+}
+const relTime = (m, now) => {
+  const d = m - now, a = Math.abs(d);
+  if (a < 5) return 'agora';
+  const s = a >= 60 ? `${Math.floor(a / 60)} h${a % 60 ? ` ${a % 60} min` : ''}` : `${a} min`;
+  return d > 0 ? `em ${s}` : `há ${s}`;
+};
+const LATE_GRACE = 10; // minutos de tolerância antes de marcar a dose como atrasada
+// Status da próxima dose: atrasado, agora (±15 min), daqui a pouco (até 1 h) ou em breve.
+const doseStatus = (d, now) => { const diff = d.sort - now; return diff < -LATE_GRACE ? ['Atrasado', 'late'] : diff <= 15 ? ['Agora', 'now'] : diff <= 60 ? ['Daqui a pouco', 'soon'] : ['Em breve', 'next']; };
+function medModel(p, now) {
+  const doses = dosesFor(p, TODAY);
+  const done = doses.filter(d => d.done).length;
+  const pending = doses.filter(d => !d.done);
+  const late = pending.filter(d => d.sort + LATE_GRACE < now);
+  const next = pending[0] || null;
+  return {
+    doses, done, total: doses.length, pending, late, next, after: pending[1] || null,
+    med: next ? p.meds.find(m => m.id === next.medId) : null, sos: p.meds.filter(m => m.mode === 'sos'),
+    state: !doses.length ? 'empty' : pending.length ? 'pending' : 'done', pct: doses.length ? done / doses.length : 0
+  };
+}
+const lateText = late => (late.length === 1 ? `Dose das ${late[0].time} atrasada` : `${late.length} doses atrasadas (${late.map(d => d.time).join(', ')})`);
+function journeyModel(p) {
+  const N = p.cycles.length, cur = p.treatment.current;
+  if (!N) return { state: 'empty', N };
+  if (cur > N) return { state: 'finished', N };
+  const cyc = p.cycles[cur - 1], evs = sortEv(cyc.events);
+  const done = evs.filter(e => e.status === 'concluido').length;
+  const next = evs.find(e => e.status !== 'concluido') || null;
+  return { state: !evs.length ? 'noevents' : next ? 'active' : 'complete', N, cur, cyc, evs, done, total: evs.length, next, last: cur === N, label: `Ciclo ${cur} — ${typeName(cyc.type)}` };
+}
+const whenTag = e => { const n = daysBetween(TODAY, e.date); return n === 0 ? ['Hoje', 'now'] : n === 1 ? ['Amanhã', 'plan'] : n < 0 ? ['Aguardando registro', 'wait'] : [`Em ${n} dias`, 'plan']; };
+
+function useMedActions() {
+  const { dispatch, toast, setPulse, openSheet } = useStore();
+  const take = (r, last) => {
+    dispatch({ type: 'toggleDone', key: r.key }); setPulse(r.key);
+    toast(last ? 'Todas as doses de hoje registradas. Tudo em dia! 💙' : `${r.title} ${r.dose}: dose das ${r.time} registrada.`);
+  };
+  return { take, sos: () => openSheet({ kind: 'sos' }) };
+}
+function useJourneyActions() {
+  const { dispatch, toast, setPulse, nav } = useStore();
+  return {
+    done: j => {
+      dispatch({ type: 'evtToggle', cycle: j.cur, id: j.next.id }); setPulse(`evt:${j.cur}:${j.next.id}`);
+      toast(j.done + 1 === j.total ? `Todas as etapas do ciclo ${j.cur} foram realizadas.` : `"${j.next.title}" realizado. Mais um passo da jornada.`);
+    },
+    details: (j, eventId) => (j.cur ? nav('jornada', { ctx: { focus: { cycle: j.cur, eventId: eventId || null } } }) : nav('jornada')),
+    advance: j => { dispatch({ type: 'cycleAdvance' }); toast(j.last ? 'Tratamento concluído. Vocês chegaram até aqui juntos.' : `Ciclo ${j.cur} concluído. Mais um passo, mais uma vitória!`); }
+  };
+}
+
+/* ---------- Widget de lembretes (medicamentos do dia) ---------- */
+function MedWidget() {
+  const { state, nav } = useStore();
+  const p = state.patients[state.activeId];
+  const now = useNow();
+  const m = medModel(p, now);
+  const { take, sos } = useMedActions();
+  const [flash, setFlash] = useState(null);
+  useEffect(() => { if (!flash) return; const t = setTimeout(() => setFlash(null), 1300); return () => clearTimeout(t); }, [flash]);
+  const onTake = () => { const r = m.next; take(r, m.pending.length === 1); if (m.pending.length > 1) setFlash({ title: r.title, at: nowHHMM(), k: Date.now() }); };
+  const title = m.state === 'done' ? 'Tudo em dia por hoje! 💙' : m.state === 'empty' ? 'Sem doses agendadas hoje' : m.late.length ? 'Dose para registrar' : 'Próxima dose';
+  return html`<section className=${'wg wg--med is-' + m.state} aria-label="Medicamentos de hoje">
+    <header className="wg__head">
+      <span className="wg__ico" aria-hidden="true">${m.state === 'done' ? html`<span className="wg__pop"><${CheckI} s=${22} /></span>` : html`<${PillIcon} />`}</span>
+      <div className="wg__ht"><p className="wg__eyebrow">Medicamentos ${dof(p)} ${p.name}</p><h2 className="wg__title" aria-live="polite">${title}</h2></div>
+      <button type="button" className="wg__more" onClick=${() => nav('medicamento')}>ver doses</button>
+    </header>
+    ${m.state === 'pending' && html`<${F}>
+      ${m.late.length > 0 && html`<p className="wg__alert" role="status">${lateText(m.late)}</p>`}
+      <div className="wg__focus">
+        <div className="wg__next fade-in" key=${m.next.key}>
+          <div className="wg__time"><b>${m.next.time}</b><small>${relTime(m.next.sort, now)}</small></div>
+          <div><p className="wg__name">${m.next.title}</p><p className="wg__dose">${m.next.dose}</p>${m.med && m.med.instruction && html`<p className="wg__tip">${m.med.instruction}</p>`}</div>
+        </div>
+        ${flash && html`<div className="wg__flash" key=${flash.k} role="status"><span className="wg__ck"><${CheckI} /></span><span><b>${flash.title}</b> registrada às ${fmtH(flash.at)}</span></div>`}
+      </div>
+      <button type="button" className="wg__go" onClick=${onTake}><${CheckI} />Tomar agora</button>
+      ${m.after && html`<p className="wg__after">Depois: <b>${m.after.time}</b> · ${m.after.title} ${m.after.dose}</p>`}
+    </${F}>`}
+    ${m.state === 'done' && html`<div className="wg__cele">
+      <p className="wg__celet">As ${m.total} doses de hoje foram registradas. Obrigado por cuidar com tanto carinho.</p>
+      ${m.sos.length > 0 && html`<button type="button" className="wg__alt wg__alt--wide" onClick=${sos}><${PillIcon} s=${18} />Registrar dose SOS (quando necessário)</button>`}
+    </div>`}
+    ${m.state === 'empty' && html`<div className="wg__cele">
+      <p className="wg__celet">Nenhum medicamento com horário para hoje.</p>
+      <div className="wg__btns">
+        ${m.sos.length > 0 && html`<button type="button" className="wg__alt" onClick=${sos}>Registrar dose SOS</button>`}
+        <button type="button" className="wg__alt" onClick=${() => nav('med-form', { ctx: { medId: null } })}>Adicionar medicamento</button>
+      </div>
+    </div>`}
+    ${m.total > 0 && html`<div className="wg__prog">
+      <div className="wg__progrow"><span><b>${m.done} de ${m.total}</b> doses</span><span>${Math.round(m.pct * 100)}%</span></div>
+      <div className="wg__segs" role="progressbar" aria-label="Doses de hoje" aria-valuemin="0" aria-valuemax=${m.total} aria-valuenow=${m.done}>
+        ${m.doses.map(d => html`<i key=${d.key} className=${d.done ? 'is-on' : ''}></i>`)}
+      </div>
+    </div>`}
+  </section>`;
+}
+
+/* ---------- Widget da jornada (ciclo atual e próximo passo) ---------- */
+function JourneyWidget() {
+  const { state, nav, pulse } = useStore();
+  const p = state.patients[state.activeId];
+  const j = journeyModel(p);
+  const act = useJourneyActions();
+  const head = title => html`<header className="wg__head">
+    <span className="wg__ico" aria-hidden="true"><${PathIcon} /></span>
+    <div className="wg__ht"><p className="wg__eyebrow">Jornada ${dof(p)} ${p.name}</p><h2 className="wg__title" aria-live="polite">${title}</h2></div>
+    <button type="button" className="wg__more" onClick=${() => nav('jornada')}>ver jornada</button>
+  </header>`;
+  if (j.state === 'empty') return html`<section className="wg wg--jor">${head('Jornada a configurar')}
+    <p className="wg__celet">Crie o primeiro ciclo para acompanhar consultas, exames e aplicações ${dof(p)} ${p.name}.</p>
+    <button type="button" className="wg__go" onClick=${() => nav('jornada')}>Configurar jornada</button></section>`;
+  if (j.state === 'finished') return html`<section className="wg wg--jor">${head('Tratamento concluído 💙')}
+    <p className="wg__celet">Os ${j.N} ciclos foram concluídos. Vocês chegaram até aqui juntos.</p>
+    <button type="button" className="wg__alt" onClick=${() => nav('jornada')}>Ver a jornada</button></section>`;
+  const lastDone = j.evs.reduce((a, e, i) => (e.status === 'concluido' ? i : a), -1);
+  const frac = j.total > 1 ? Math.max(0, lastDone) / (j.total - 1) : 0;
+  const tag = j.next ? whenTag(j.next) : null;
+  return html`<section className=${'wg wg--jor is-' + j.state} aria-label="Jornada">
+    ${head(j.label)}
+    ${j.total > 0 && html`<div className="wg__prog">
+      <div className="trail" role="img" aria-label=${`${j.done} de ${j.total} etapas concluídas`}>
+        <span className="trail__fill" style=${{ width: `calc((100% - 32px) * ${frac})` }}></span>
+        ${j.evs.map(e => html`<span key=${e.id} className=${'trail__stop' + (e.status === 'concluido' ? ' is-done' : e === j.next ? ' is-next' : '') + (pulse === `evt:${j.cur}:${e.id}` ? ' is-pop' : '')}>${e.status === 'concluido' && html`<${CheckI} s=${14} />`}</span>`)}
+      </div>
+      <div className="wg__progrow"><span><b>${j.done} de ${j.total}</b> etapas concluídas</span><span>ciclo ${j.cur} de ${j.N}</span></div>
+    </div>`}
+    ${j.state === 'active' && html`<${F}>
+      <div className="wg__evt fade-in" key=${j.next.id}>
+        <div className="wg__evth"><span className=${'tag tag--' + j.cyc.type}>${j.next.type}</span><span className=${'tag tag--' + tag[1]}>${tag[0]}</span></div>
+        <p className="wg__evtt">${j.next.title}</p>
+        <ul className="wg__meta">
+          <li><${CalIcon} />${fmtShort(fromKey(j.next.date))} · ${fmtH(j.next.time)}</li>
+          ${j.next.local && html`<li><${PinIcon} />${j.next.local}</li>`}
+        </ul>
+      </div>
+      <div className="wg__btns">
+        <button type="button" className="wg__go wg__go--sm" onClick=${() => act.done(j)}><${CheckI} s=${18} />Marcar como realizado</button>
+        <button type="button" className="wg__alt" onClick=${() => act.details(j, j.next.id)}>Detalhes</button>
+      </div>
+    </${F}>`}
+    ${j.state === 'complete' && html`<div className="wg__trans" role="status">
+      <p className="wg__transt">${j.last ? 'Último ciclo concluído! Encerrar a jornada?' : 'Ciclo concluído! Avançar para o próximo?'}</p>
+      <p className="wg__transb">${j.last ? 'Que caminho vocês percorreram. Quando a equipe confirmar, você pode encerrar por aqui.' : `Todas as etapas do ciclo ${j.cur} foram realizadas. Quando a equipe confirmar, siga para o ciclo ${j.cur + 1}. Sem pressa.`}</p>
+      <div className="wg__btns">
+        <button type="button" className="wg__go wg__go--sm" onClick=${() => act.advance(j)}>${j.last ? 'Concluir tratamento' : `Avançar para o ciclo ${j.cur + 1}`}</button>
+        <button type="button" className="wg__alt" onClick=${() => act.details(j)}>Ver ciclo</button>
+      </div>
+    </div>`}
+    ${j.state === 'noevents' && html`<div className="wg__cele">
+      <p className="wg__celet">O ciclo ${j.cur} ainda não tem etapas. Adicione consultas, exames e sessões para acompanhar por aqui.</p>
+      <button type="button" className="wg__alt" onClick=${() => nav('evento', { ctx: { cycle: j.cur, eventId: null } })}>Adicionar evento</button>
+    </div>`}
+  </section>`;
+}
+
+/* ---------- Widgets do celular: pequeno e médio ---------- */
+function useOk() {
+  const [ok, setOk] = useState(0);
+  useEffect(() => { if (!ok) return; const t = setTimeout(() => setOk(0), 900); return () => clearTimeout(t); }, [ok]);
+  return [ok, () => setOk(Date.now())];
+}
+function MedPhone({ size, m, now, onOpen, onSos }) {
+  const { take } = useMedActions();
+  const [ok, pop] = useOk();
+  const S = size === 's';
+  const tap = () => { if (!m.next) return; take(m.next, m.pending.length === 1); pop(); };
+  const hit = html`<button type="button" className="iw__hit" aria-label="Abrir Medicamentos no Cuidô" onClick=${onOpen}></button>`;
+  // O título do widget é o próprio remédio da vez.
+  const head = html`<div className="iw__row"><div className="iw__app"><span className="iw__dot"><${PillIcon} s=${14} /></span><span className="iw__ttl">${m.next ? m.next.title : 'Doses de hoje'}</span></div></div>`;
+  const late = m.late.length > 0;
+  const segs = html`<span className="iw__segs" aria-hidden="true">${m.doses.map(d => html`<i key=${d.key} className=${d.done ? 'is-on' : ''}></i>`)}</span>`;
+  const st = m.next ? doseStatus(m.next, now) : null;
+  const kicker = st && html`<p className=${'iw__st iw__st--' + st[1]}>${st[0]} · ${relTime(m.next.sort, now)}</p>`;
+  const sosBtn = cls => m.sos.length > 0 && html`<button type="button" className=${cls + ' iw__btn'} onClick=${onSos}>${cls.includes('take') ? 'Registrar dose SOS' : 'SOS'}</button>`;
+  if (S) return html`<div className="iw iw--med">${hit}${head}
+    ${m.state === 'pending' ? html`<${F}><p className=${'iw__st iw__st--' + st[1]}>${st[0]}</p><p className="iw__big">${m.next.time}</p><p className="iw__sub">${m.next.dose} · ${relTime(m.next.sort, now)}</p>
+      <div className="iw__foot">${segs}<button type="button" className=${'iw__ck iw__btn' + (ok ? ' is-ok' : '')} key=${ok} aria-label=${`Tomar agora: ${m.next.title}, dose das ${m.next.time}`} onClick=${tap}><${CheckI} /></button></div></${F}>`
+    : m.state === 'done' ? html`<${F}><p className="iw__big iw__big--txt">Tudo em dia! 💙</p><p className="iw__sub">${m.total} de ${m.total} doses hoje</p>
+      <div className="iw__foot">${segs}${sosBtn('iw__pill iw__pill--o')}</div></${F}>`
+    : html`<${F}><p className="iw__big iw__big--txt">Sem doses hoje</p><div className="iw__foot"><span></span>${sosBtn('iw__pill iw__pill--o')}</div></${F}>`}
+  </div>`;
+  return html`<div className="iw iw--med iw--m">${hit}${head}
+    <div className="iw__body">
+      <${Ring} pct=${m.pct} size=${80} sw=${8} track="var(--block-lime-soft)" color="var(--brand-green)"><b className="iw__rn">${m.done}/${m.total}</b><small className="iw__rs">doses</small></${Ring}>
+      <div className="iw__right">
+        ${m.state === 'pending' ? html`<${F}>${kicker}
+          <p className="iw__line"><b className="iw__t">${m.next.time}</b><span className="iw__dose">${m.next.dose}</span></p>
+          <button type="button" className=${'iw__take iw__btn' + (ok ? ' is-ok' : '')} key=${ok} onClick=${tap}><${CheckI} s=${16} />Tomar agora</button>
+        </${F}>` : m.state === 'done' ? html`<${F}>
+          <p className="iw__name iw__name--lg">Tudo em dia por hoje! 💙</p>
+          <p className="iw__sub">As ${m.total} doses foram registradas.</p>
+          ${sosBtn('iw__take iw__take--o')}
+        </${F}>` : html`<${F}><p className="iw__name iw__name--lg">Sem doses agendadas hoje</p>${sosBtn('iw__take iw__take--o')}</${F}>`}
+      </div>
+    </div>
+  </div>`;
+}
+function JourPhone({ size, j, onOpen }) {
+  const act = useJourneyActions();
+  const [ok, pop] = useOk();
+  const S = size === 's';
+  const cls = 'iw iw--jor' + (S ? '' : ' iw--m');
+  const hit = html`<button type="button" className="iw__hit" aria-label="Abrir a Jornada no Cuidô" onClick=${onOpen}></button>`;
+  // O título do widget é o próprio ciclo em andamento.
+  const name = j.cyc ? (S ? `Ciclo ${j.cur} · ${j.cyc.type === 'radio' ? 'Radio' : 'Quimio'}` : `Ciclo ${j.cur} — ${typeName(j.cyc.type)}`) : 'Jornada';
+  const head = extra => html`<div className="iw__row"><div className="iw__app"><span className="iw__dot"><${PathIcon} s=${14} /></span><span className="iw__ttl">${name}</span></div>${extra || null}</div>`;
+  if (!['active', 'complete'].includes(j.state)) {
+    const [t, b] = j.state === 'empty' ? ['A configurar', 'Toque para criar o primeiro ciclo.'] : j.state === 'finished' ? ['Tratamento concluído 💙', `${j.N} ciclos percorridos juntos.`] : ['Sem etapas ainda', 'Toque para adicionar eventos.'];
+    return html`<div className=${cls}>${hit}${head()}<p className="iw__cy">${t}</p><p className="iw__ty">${b}</p></div>`;
+  }
+  const trail = html`<span className="iw__trail" aria-hidden="true">${j.evs.map(e => html`<i key=${e.id} className=${e.status === 'concluido' ? 'is-on' : e === j.next ? 'is-next' : ''}></i>`)}</span>`;
+  const done = () => { act.done(j); pop(); };
+  const adv = html`<button type="button" className="iw__pill iw__pill--lime iw__btn" onClick=${() => act.advance(j)}>${j.last ? 'Concluir' : 'Avançar'}</button>`;
+  if (S) return html`<div className=${cls}>${hit}${head()}${trail}
+    ${j.state === 'active' ? html`<div className="iw__evb"><p className="iw__when">${whenTag(j.next)[0]}, ${fmtH(j.next.time)}</p><p className="iw__ev">${j.next.title}</p></div>`
+      : html`<div className="iw__evb"><p className="iw__when">Ciclo concluído!</p>${adv}</div>`}
+  </div>`;
+  return html`<div className=${cls}>${hit}${head(html`<span className="iw__count">${j.done}/${j.total}</span>`)}${trail}
+    <div className="iw__card iw__card--row">
+      ${j.state === 'active' ? html`<${F}>
+        <div className="iw__ctx">
+          <p className="iw__ck2">${whenTag(j.next)[0]}, ${fmtH(j.next.time)}</p>
+          <p className="iw__name">${j.next.title}</p>
+          ${j.next.local && html`<p className="iw__sub iw__loc"><${PinIcon} s=${12} />${j.next.local}</p>`}
+        </div>
+        <div className="iw__stack">
+          <button type="button" className=${'iw__pill iw__pill--g iw__btn' + (ok ? ' is-ok' : '')} key=${ok} onClick=${done}><${CheckI} s=${14} />Realizado</button>
+          <button type="button" className="iw__pill iw__pill--o iw__btn" onClick=${() => act.details(j, j.next.id)}>Detalhes</button>
+        </div>
+      </${F}>` : html`<${F}>
+        <div className="iw__ctx">
+          <p className="iw__name">${j.last ? 'Último ciclo concluído!' : 'Ciclo concluído!'}</p>
+          <p className="iw__sub">${j.last ? 'Encerrar a jornada?' : 'Avançar para o próximo?'}</p>
+        </div>
+        <div className="iw__stack"><button type="button" className="iw__pill iw__pill--g iw__btn" onClick=${() => act.advance(j)}>${j.last ? 'Concluir' : 'Avançar'}</button></div>
+      </${F}>`}
+    </div>
+  </div>`;
+}
+
+/* ---------- Prévia: tela de alarme da medicação ---------- */
+const AlarmIcon = ({ s = 30 }) => html`<${Svg} s=${s}><circle cx="12" cy="13.5" r="7.5" /><path d="M12 10v3.5l2.5 1.5M4 6l3.5-3M20 6l-3.5-3" /></${Svg}>`;
+function AlarmScreen({ m, now, onSos, onBack }) {
+  const { take } = useMedActions();
+  const { toast } = useStore();
+  const [snz, setSnz] = useState(null);
+  const [fx, setFx] = useState(null);
+  useEffect(() => { if (!fx) return; const t = setTimeout(() => setFx(null), 1500); return () => clearTimeout(t); }, [fx]);
+  const d = m.next;
+  const snoozed = d && snz && snz.key === d.key ? snz.at : null;
+  const st = d ? doseStatus(d, now) : null;
+  // Adiar é só do alarme (10 min por toque); não muda o registro das doses.
+  const snooze = () => { const at = (snoozed || now) + 10; setSnz({ key: d.key, at }); toast(`Lembrete adiado. Vamos lembrar de novo às ${fmtH(toHHMM(at))}.`); };
+  const taken = () => { setFx({ title: `${d.title} ${d.dose}`, at: nowHHMM(), k: Date.now() }); take(d, m.pending.length === 1); };
+  let body, acts;
+  if (fx) {
+    body = html`<div className="alarm__mid" key=${'fx' + fx.k}><span className="alarm__ok"><${CheckI} s=${44} /></span><p className="alarm__h">Dose registrada</p><p className="alarm__s">${fx.title} às ${fmtH(fx.at)}</p></div>`;
+    acts = html`<div className="alarm__acts" aria-hidden="true"></div>`;
+  } else if (d) {
+    body = html`<div className="alarm__mid fade-in" key=${d.key}>
+      <p className="alarm__med"><span className="alarm__ic"><${AlarmIcon} /></span><span className="alarm__nm">${d.title} ${d.dose}</span></p>
+      <p className="alarm__time">${toHHMM(d.sort)}</p>
+      ${snoozed ? html`<p className="alarm__st alarm__st--snz">Adiado · toca de novo às ${fmtH(toHHMM(snoozed))}</p>`
+        : html`<p className=${'alarm__st iw__st--' + st[1]}>${st[0]} · ${relTime(d.sort, now)}</p>`}
+    </div>`;
+    acts = html`<div className="alarm__acts">
+      <button type="button" className="alarm__btn alarm__btn--snooze" onClick=${snooze}>${snoozed ? 'Adiar mais 10 min' : 'Adiar'}</button>
+      <button type="button" className="alarm__btn alarm__btn--done" onClick=${taken}>Já medicado</button>
+    </div>`;
+  } else {
+    body = html`<div className="alarm__mid fade-in" key="fim"><span className="alarm__ok"><${CheckI} s=${44} /></span>
+      <p className="alarm__h">${m.state === 'done' ? 'Tudo em dia por hoje! 💙' : 'Sem doses agendadas hoje'}</p>
+      <p className="alarm__s">${m.state === 'done' ? `As ${m.total} doses foram registradas.` : 'Nenhum alarme de medicação para hoje.'}</p></div>`;
+    acts = html`<div className="alarm__acts">
+      ${m.sos.length > 0 && html`<button type="button" className="alarm__btn alarm__btn--snooze" onClick=${onSos}>Registrar dose SOS</button>`}
+      <button type="button" className="alarm__btn alarm__btn--done" onClick=${onBack}>Fechar alarme</button>
+    </div>`;
+  }
+  return html`<div className="alarm" role="region" aria-label="Tela de alarme da medicação" aria-live="polite">
+    <p className="alarm__t">Medicação</p>
+    ${body}
+    ${acts}
+  </div>`;
+}
+
+/* ---------- Prévia: tela inicial e tela bloqueada ---------- */
+function PhonePreview({ leaving, onClose }) {
+  const { state, nav, openSheet } = useStore();
+  const [mode, setMode] = useState('home');
+  const now = useNow(15000);
+  const ref = useRef(null);
+  useEffect(() => { if (ref.current) ref.current.focus({ preventScroll: true }); }, []);
+  const p = state.patients[state.activeId];
+  const m = medModel(p, now), j = journeyModel(p);
+  const act = useJourneyActions();
+  const openMed = () => nav('medicamento');
+  const openSos = () => { onClose(); openSheet({ kind: 'sos' }); };
+  const openJor = () => (['active', 'complete', 'noevents'].includes(j.state) ? act.details(j, j.next && j.next.id) : nav('jornada'));
+  const clock = `${Math.floor(now / 60)}:${pad(now % 60)}`;
+  const notes = [];
+  if (m.state === 'pending') notes.push({ k: 'med', t: m.late.length ? 'Dose atrasada' : 'Próxima dose', b: m.late.length ? `${lateText(m.late)}. Registre quando puder.` : `${m.next.time}: ${m.next.title} ${m.next.dose}.`, when: relTime((m.late[0] || m.next).sort, now), go: openMed });
+  if (j.state === 'active' && j.next.date === TODAY) notes.push({ k: 'jor', t: 'Jornada de hoje', b: `${fmtH(j.next.time)}: ${j.next.title}${j.next.local ? ` · ${j.next.local}` : ''}`, when: 'hoje', go: openJor });
+  return html`<div className=${'ios' + (leaving ? ' is-leaving' : '')} ref=${ref} tabIndex="-1" role="dialog" aria-modal="true" aria-label="Prévia dos widgets no celular" onKeyDown=${e => { if (e.key === 'Escape') onClose(); }}>
+    <div className="ios__wall" aria-hidden="true"></div>
+    <${StatusBar} time=${mode !== 'lock' ? clock : ' '} />
+    <div className="ios__top">
+      <div className="ios__seg" role="group" aria-label="Tela do celular">
+        <button type="button" aria-pressed=${mode === 'home'} onClick=${() => setMode('home')}>Tela de início</button>
+        <button type="button" aria-pressed=${mode === 'lock'} onClick=${() => setMode('lock')}>Tela bloqueada</button>
+        <button type="button" aria-pressed=${mode === 'alarm'} onClick=${() => setMode('alarm')}>Tela de alarme</button>
+      </div>
+      <button type="button" className="ios__x" aria-label="Sair da prévia e voltar ao app" onClick=${onClose}><span aria-hidden="true">✕</span></button>
+    </div>
+    ${mode === 'alarm' ? html`<${AlarmScreen} m=${m} now=${now} onSos=${openSos} onBack=${() => setMode('lock')} />` : mode === 'home' ? html`<${F}>
+      <div className="ios__home fade-in" key="home">
+        <div className="ios__slot"><${MedPhone} size="s" m=${m} now=${now} onOpen=${openMed} onSos=${openSos} /><span className="ios__lbl">Cuidô</span></div>
+        <div className="ios__slot"><${JourPhone} size="s" j=${j} onOpen=${openJor} /><span className="ios__lbl">Cuidô</span></div>
+        <div className="ios__slot ios__slot--m"><${MedPhone} size="m" m=${m} now=${now} onOpen=${openMed} onSos=${openSos} /><span className="ios__lbl">Cuidô</span></div>
+        <div className="ios__slot ios__slot--m"><${JourPhone} size="m" j=${j} onOpen=${openJor} /><span className="ios__lbl">Cuidô</span></div>
+      </div>
+      <div className="ios__dots" aria-hidden="true"><i className="is-on"></i><i></i></div>
+      <div className="ios__dock">
+        <span className="app app--g" aria-hidden="true"><${Svg} s=${30} fill="currentColor"><path d="M6.5 3.5h3l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2 2A17 17 0 0 1 4.5 5.5a2 2 0 0 1 2-2Z" /></${Svg}></span>
+        <span className="app app--g" aria-hidden="true"><${Svg} s=${32} fill="currentColor"><path d="M12 4c-4.7 0-8.5 3.1-8.5 7 0 2.2 1.2 4.1 3.1 5.4L6 20l3.6-1.9c.8.2 1.6.3 2.4.3 4.7 0 8.5-3.1 8.5-7S16.7 4 12 4Z" /></${Svg}></span>
+        <button type="button" className="app app--cuido" aria-label="Abrir o Cuidô" onClick=${onClose}><img src=${ART.home} alt="" draggable="false" /></button>
+        <span className="app app--gray" aria-hidden="true"><${Svg} s=${30}><rect x="3" y="7" width="18" height="13" rx="3" /><circle cx="12" cy="13.5" r="3.5" /><path d="M8.5 7l1.5-2.5h4L15.5 7" /></${Svg}></span>
+      </div>
+    </${F}>` : html`<${F}>
+      <div className="lock fade-in" key="lock">
+        <p className="lock__date">${DATE_LABEL}</p>
+        <p className="lock__time">${clock}</p>
+        <div className="lock__wg">
+          <button type="button" className="lw lw--c" aria-label=${`Doses de hoje: ${m.done} de ${m.total}. Abrir Medicamentos`} onClick=${openMed}>
+            <${Ring} pct=${m.pct} size=${62} sw=${6} track="rgba(255,255,255,.3)" color="#fff"><${PillIcon} s=${16} /><b className="lw__n">${m.done}/${m.total}</b></${Ring}>
+          </button>
+          <button type="button" className="lw lw--c" aria-label=${j.total ? `Ciclo ${j.cur}: ${j.done} de ${j.total} etapas. Abrir Jornada` : 'Abrir Jornada'} onClick=${openJor}>
+            <${Ring} pct=${j.total ? j.done / j.total : 0} size=${62} sw=${6} track="rgba(255,255,255,.3)" color="#dcee76"><${PathIcon} s=${16} /><b className="lw__n">${j.total ? `${j.done}/${j.total}` : '–'}</b></${Ring}>
+          </button>
+          <button type="button" className="lw lw--r" onClick=${openMed}>
+            <small>${m.state === 'pending' ? `${doseStatus(m.next, now)[0]} · ${relTime(m.next.sort, now)}` : 'Medicamentos'}</small>
+            <b>${m.state === 'pending' ? `${m.next.time} ${m.next.title}` : m.state === 'done' ? 'Tudo em dia 💙' : 'Sem doses hoje'}</b>
+            <span>${m.state === 'pending' ? m.next.dose : `${m.done} de ${m.total} doses`}</span>
+          </button>
+        </div>
+      </div>
+      ${notes.length > 0 && html`<div className="lnotes">${notes.map(n => html`<button key=${n.k} type="button" className="lnote" onClick=${n.go}>
+        <span className="lnote__ic" aria-hidden="true"><img src=${ART.home} alt="" /></span>
+        <span className="lnote__tx"><span className="lnote__h"><span>Cuidô · ${n.t}</span><small>${n.when}</small></span><span className="lnote__b">${n.b}</span></span>
+      </button>`)}</div>`}
+      <div className="lfoot" aria-hidden="true">
+        <span><${Svg} s=${22}><path d="M9 3h6l-1 5h-4L9 3Zm1 5h4v12a2 2 0 0 1-4 0V8Z" /></${Svg}></span>
+        <span><${Svg} s=${22}><rect x="3" y="7" width="18" height="13" rx="3" /><circle cx="12" cy="13.5" r="3.5" /><path d="M8.5 7l1.5-2.5h4L15.5 7" /></${Svg}></span>
+      </div>
+    </${F}>`}
+    <div className="ios__ind" aria-hidden="true"></div>
+  </div>`;
+}
+
+/* ---------- Sheet: dose SOS (quando necessário) ---------- */
+function SosSheet({ onClose, leaving }) {
+  const { state, nav } = useStore();
+  const p = state.patients[state.activeId];
+  const sos = p.meds.filter(m => m.mode === 'sos');
+  return html`<${Sheet} title="Dose quando necessário" leaving=${leaving} onClose=${onClose}
+    footer=${html`<button type="button" className="btn2" onClick=${() => nav('medicamento')}>Ver todas as doses</button>`}>
+    <p className="fhelp">Registre só se ${p.name} precisar. Doses avulsas não têm horário fixo e nunca aparecem como atrasadas.</p>
+    ${sos.length ? html`<div className="stack">${sos.map(m => html`<${SosCard} key=${m.id} p=${p} m=${m} date=${TODAY} />`)}</div>`
+      : html`<div className="emptycard">
+        <p className="emptycard__t">Nenhum medicamento "quando necessário".</p>
+        <p className="emptycard__b">Cadastre um remédio com a frequência "Quando necessário" para registrar doses avulsas por aqui.</p>
+        <${C.Button} variant="card" onClick=${() => nav('med-form', { ctx: { medId: null } })}>Adicionar medicamento</${C.Button}>
+      </div>`}
+  </${Sheet}>`;
+}
+
 /* ---------- Tela 1: Início ---------- */
 function Inicio() {
-  const { state, nav, openSheet } = useStore();
+  const { state, nav, openSheet, setPreview } = useStore();
   const p = state.patients[state.activeId];
   const rem = reminders(p);
   const pending = rem.filter(r => !r.done).length;
   const ins = careInsight(state);
   return html`<${F}>
   <${Header} hero mascot=${ART.home} mascotClass="m-home">
-    <button type="button" className="pswitch" aria-label=${`Paciente ativo: ${p.name}. Trocar paciente`} onClick=${() => openSheet({ kind: 'switch' })}>
-      <span className="pswitch__av" aria-hidden="true">${initials(p.name)}</span>
-      <span className="pswitch__txt"><small>Acompanhando</small><b>${p.name}</b></span>
-      <${C.Icon} name="abaixo" size=${20} />
-    </button>
+    <div className="hdr__top">
+      <button type="button" className="pswitch" aria-label=${`Paciente ativo: ${p.name}. Trocar paciente`} onClick=${() => openSheet({ kind: 'switch' })}>
+        <span className="pswitch__av" aria-hidden="true">${initials(p.name)}</span>
+        <span className="pswitch__txt"><small>Acompanhando</small><b>${p.name}</b></span>
+        <${C.Icon} name="abaixo" size=${20} />
+      </button>
+      <button type="button" className="wbtn" aria-label="Prévia dos widgets na tela do celular" title="Widgets do celular" onClick=${() => setPreview(true)}><${WidgetsIcon} /></button>
+    </div>
     <p className="hdr__date">${DATE_LABEL}</p>
     <h1 className="hdr__hero">Olá, ${state.caregiver.first}</h1>
     <p className="hdr__lead">Como vocês estão hoje?</p>
@@ -1399,9 +2055,9 @@ function AdvanceCard({ p, n, onDone }) {
   </div>`;
 }
 
-function EventList({ p, n }) {
+function EventList({ p, n, openFirst }) {
   const { dispatch, nav, toast, pulse, setPulse } = useStore();
-  const [open, setOpen] = useState(null);
+  const [open, setOpen] = useState(openFirst || null);
   const cyc = p.cycles[n - 1];
   const canMark = n <= p.treatment.current;
   const evs = sortEv(cyc.events);
@@ -1410,7 +2066,7 @@ function EventList({ p, n }) {
   return html`<ol className="steps">
     ${evs.map((e, i) => {
       const d = e.status === 'concluido', next = !d && i === firstOpen && canMark, isOpen = open === e.id, id = `ev-${e.id}`;
-      return html`<li key=${e.id} className=${'step' + (d ? ' is-done' : next ? ' is-next' : '') + (pulse === `evt:${n}:${e.id}` ? ' pulse' : '')}>
+      return html`<li key=${e.id} id=${'st-' + e.id} className=${'step' + (d ? ' is-done' : next ? ' is-next' : '') + (pulse === `evt:${n}:${e.id}` ? ' pulse' : '')}>
         <div className="step__card">
           <div className="step__head">
             <div className="step__body"><p className="step__t">${e.title}</p><p className="step__s">${e.type} · ${fmtShort(fromKey(e.date))}, ${fmtH(e.time)}</p></div>
@@ -1452,13 +2108,25 @@ function FirstCycle({ p }) {
 }
 
 function Jornada() {
-  const { state, nav } = useStore();
+  const { state, nav, ctx, setCtx, setPulse } = useStore();
   const p = state.patients[state.activeId];
   const N = p.cycles.length, cur = Math.min(p.treatment.current, N);
-  const [sel, setSel] = useState(cur);
-  useEffect(() => { setSel(cur); }, [p.id]);
+  // Vindo do widget: abre o ciclo pedido, expande o evento e rola até ele.
+  const [focus] = useState(() => (ctx.focus && ctx.focus.cycle >= 1 && ctx.focus.cycle <= N ? ctx.focus : null));
+  const [sel, setSel] = useState(focus ? focus.cycle : cur);
   const s = Math.max(1, Math.min(sel, N));
   const detRef = useRef(null);
+  useEffect(() => {
+    if (!ctx.focus) return;
+    setCtx(c => ({ ...c, focus: null }));
+    if (!focus) return;
+    const t = setTimeout(() => {
+      const el = (focus.eventId && document.getElementById('st-' + focus.eventId)) || detRef.current;
+      if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (focus.eventId) setPulse(`evt:${focus.cycle}:${focus.eventId}`);
+    }, 260);
+    return () => clearTimeout(t);
+  }, []);
   if (!N) return html`<${F}>
   <${Header} title="Jornada" mascot=${ART.jornada} mascotClass="m-jornada">
     <h2 className="hdr__h">Olá, ${state.caregiver.first}!</h2>
@@ -1486,7 +2154,7 @@ function Jornada() {
       <${C.SectionHeader} title=${`Ciclo ${s}`} />
       <${CycleTags} p=${p} n=${s} />
       <${AdvanceCard} p=${p} n=${s} onDone=${setSel} />
-      <${EventList} key=${s} p=${p} n=${s} />
+      <${EventList} key=${s} p=${p} n=${s} openFirst=${focus && focus.cycle === s ? focus.eventId : null} />
     </section>
     <${C.Button} variant="primary" icon="calendario-adicionar" onClick=${() => nav('evento', { ctx: { cycle: s, eventId: null } })}>Adicionar evento</${C.Button}>
   </main></${F}>`;
@@ -1748,6 +2416,7 @@ function MedForm() {
       <${C.SectionHeader} title="Identificação" />
       <${Field} label="Nome do medicamento" value=${d.name} placeholder="Ex.: Ondansetrona" onChange=${v => up('name', v)} error=${err.name} />
       <${Field} label="Dose" value=${d.dose} placeholder="Ex.: 4 mg, 5 ml, 2 gotas" onChange=${v => up('dose', v)} error=${err.dose} />
+      ${d.mode !== 'sos' && html`<${Field} label="Instrução rápida" value=${d.instruction} placeholder="Opcional: ex.: junto com o almoço" onChange=${v => up('instruction', v)} />`}
     </section>
 
     ${d.mode !== 'once' && html`<section className="fsec">
@@ -2071,6 +2740,7 @@ function SheetHost() {
   const close = () => openSheet(null);
   const key = `${shown.kind}-${shown.id || 'new'}`;
   if (shown.kind === 'switch') return html`<${SwitchSheet} key=${key} leaving=${leaving} onClose=${close} />`;
+  if (shown.kind === 'sos') return html`<${SosSheet} key=${key} leaving=${leaving} onClose=${close} />`;
   return null;
 }
 
@@ -2165,11 +2835,11 @@ function Lembretes() {
 
 /* ---------- Painel de revisão ---------- */
 function Panel({ tab }) {
-  const { state, dispatch, nav } = useStore();
+  const { state, dispatch, nav, setPreview } = useStore();
   return html`<aside className="panel" aria-label="Painel de revisão">
     <div>
       <h1>Cuidô</h1>
-      <p className="panel__lead">Protótipo interativo · Etapa 4 de 4: Perfil, troca de paciente e polimento final.</p>
+      <p className="panel__lead">Protótipo interativo · Widgets inteligentes do celular (lembretes e jornada), numa prévia interativa.</p>
     </div>
     <div>
       <h2>Telas</h2>
@@ -2182,11 +2852,12 @@ function Panel({ tab }) {
     <div>
       <h2>Nesta etapa</h2>
       <ul className="pnotes">
-        <li><b>Perfil:</b> pacientes (com ciclos indicados de quimio e radio) e rede de apoio em telas de formulário, com Cancelar e Salvar no topo.</li>
-        <li><b>Troca rápida:</b> toque em "Acompanhando" no topo da Início para mudar o paciente ativo.</li>
-        <li><b>Polimento:</b> toda ação dá retorno, estados vazios orientam o próximo passo e não há botão sem ação.</li>
+        <li><b>Onde ficam:</b> só na prévia, pelo ícone ao lado de "Acompanhando" na Início. A tela inicial do app segue como antes.</li>
+        <li><b>Lembretes:</b> próxima dose com "Tomar agora", aviso gentil para dose aguardando registro e celebração com atalho SOS quando tudo está em dia.</li>
+        <li><b>Jornada:</b> ciclo atual com trilha de etapas, próximo evento com "Realizado" e "Detalhes", e convite para avançar quando o ciclo termina. Os botões registram de verdade.</li>
       </ul>
     </div>
+    <div className="pnav"><button type="button" onClick=${() => { nav('inicio'); setPreview(true); }}><${WidgetsIcon} s=${20} />Abrir prévia dos widgets</button></div>
     <p className="psample">Dados fictícios para demonstração.</p>
   </aside>`;
 }
@@ -2198,8 +2869,8 @@ const isContent = r => r.startsWith('conteudo-') && CONTENT.some(c => 'conteudo-
 const readHash = () => { const h = (location.hash || '').slice(1); return SCREENS[h] || isContent(h) ? h : 'inicio'; };
 const tabOf = r => SUB[r] || (isContent(r) ? 'inicio' : r);
 
-function StatusBar({ dark }) {
-  return html`<div className=${'sbar' + (dark ? ' sbar--dark' : '')} aria-hidden="true"><span>9:41</span>
+function StatusBar({ dark, time }) {
+  return html`<div className=${'sbar' + (dark ? ' sbar--dark' : '')} aria-hidden="true"><span>${time || '9:41'}</span>
     <svg width="74" height="13" viewBox="0 0 74 13" fill="currentColor">
       <rect x="0" y="8" width="3" height="5" rx="1" /><rect x="5" y="5.5" width="3" height="7.5" rx="1" /><rect x="10" y="3" width="3" height="10" rx="1" /><rect x="15" y="0" width="3" height="13" rx="1" />
       <path d="M33 3.2a9.6 9.6 0 0 1 6.6 2.6l1.3-1.3A11.4 11.4 0 0 0 33 1.4a11.4 11.4 0 0 0-7.9 3.1l1.3 1.3A9.6 9.6 0 0 1 33 3.2Zm0 3.6a6 6 0 0 1 4.1 1.6l1.3-1.3a7.8 7.8 0 0 0-10.8 0l1.3 1.3A6 6 0 0 1 33 6.8Zm0 3.6c.6 0 1.2.2 1.6.6L33 12.6 31.4 11c.4-.4 1-.6 1.6-.6Z" />
@@ -2215,6 +2886,8 @@ function App() {
   const [ctx, setCtx] = useState({});
   const [dlg, setDlg] = useState(null);
   const [sheet, setSheet] = useState(null);
+  const [preview, setPreview] = useState(false);
+  const [pvShown, pvLeaving] = useExit(preview, 260);
   useEffect(() => { const f = () => setTab(readHash()); window.addEventListener('hashchange', f); return () => window.removeEventListener('hashchange', f); }, []);
   // Toast: aparece no topo, fica 2,5 s e sai suavemente.
   useEffect(() => {
@@ -2231,6 +2904,7 @@ function App() {
   const [dlgShown, dlgLeaving] = useExit(dlg, 200);
   const nav = (t, o = {}) => {
     setSheet(null);
+    setPreview(false);
     if (o.who) dispatch({ type: 'setWho', who: o.who });
     if (o.date) dispatch({ type: 'setDate', date: o.date });
     if (o.ctx) setCtx(o.ctx);
@@ -2243,7 +2917,7 @@ function App() {
   const toast = m => setMsg({ m, k: Date.now() });
   const Screen = isContent(tab) ? Conteudo : SCREENS[tab];
   const darkBar = ['notas', 'eventos', 'evento', 'med-form', 'paciente-form', 'cuidador-form'].includes(tab) || isContent(tab);
-  return html`<${Store.Provider} value=${{ state, dispatch, nav, back, toast, tab, ctx, setCtx, ask: setDlg, sheet, openSheet: setSheet, pulse, setPulse }}>
+  return html`<${Store.Provider} value=${{ state, dispatch, nav, back, toast, tab, ctx, setCtx, ask: setDlg, sheet, openSheet: setSheet, pulse, setPulse, preview, setPreview }}>
     <div className="stage">
       <${Panel} tab=${tabOf(tab)} />
       <div className="device">
@@ -2251,6 +2925,7 @@ function App() {
           <${StatusBar} dark=${darkBar} />
           <div className="screen" ref=${screenRef} key=${tab + state.activeId}><${Screen} id=${tab.slice(9)} /></div>
           <div className="toasts" role="status" aria-live="polite">${msg && html`<div className=${'toast' + (msg.leaving ? ' is-leaving' : '')} key=${msg.k}><span className="toast__icon" aria-hidden="true"><${C.Icon} name="check" size=${18} /></span><span>${msg.m}</span></div>`}</div>
+          ${pvShown && html`<${PhonePreview} leaving=${pvLeaving} onClose=${() => setPreview(false)} />`}
           <${SheetHost} />
           ${dlgShown && html`<div className=${'scrim' + (dlgLeaving ? ' is-leaving' : '')} onClick=${e => { if (e.target === e.currentTarget) setDlg(null); }} onKeyDown=${e => { if (e.key === 'Escape') setDlg(null); }}>
             <div className="dlg" role="alertdialog" aria-modal="true" aria-labelledby="dlg-t" aria-describedby="dlg-b">
