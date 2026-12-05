@@ -70,7 +70,17 @@ body{margin:0;background:var(--surface-warm);color:var(--ink);font-family:var(--
 .hdr__cta{margin-top:var(--space-lg)}
 .hdr__mascot{position:absolute;z-index:-1;pointer-events:none;user-select:none}
 .m-home{width:200px;right:-16px;top:58px}
-.m-diario{width:170px;height:auto;right:-24px;top:70px}
+.m-diario{width:170px;height:auto;right:-34px;top:80px}
+.m-diario--feliz{width:164px;right:-20px;top:90px}
+.m-diario--triste{width:184px;right:-26px;top:80px}
+.m-diario--calmo{width:170px;right:-22px;top:80px}
+.m-diario--animado{width:166px;right:-22px;top:92px}
+.m-diario--cansado{width:170px;right:-22px;top:80px}
+.m-diario--sonolento{width:180px;right:-24px;top:80px}
+.m-diario--irritado{width:170px;right:-22px;top:80px}
+.m-swap{animation:mSwap .32s cubic-bezier(.2,.8,.2,1) both}
+@keyframes mSwap{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.m-swap{animation:none}}
 .m-jornada{width:180px;right:-16px;top:6px}
 .m-med{width:116px;right:-6px;top:106px}
 
@@ -277,8 +287,8 @@ body{margin:0;background:var(--surface-warm);color:var(--ink);font-family:var(--
 /* Tags de ciclo */
 .tags{display:flex;flex-wrap:wrap;gap:var(--space-sm)}
 .tag{display:inline-flex;align-items:center;min-height:28px;padding:4px 12px;border-radius:var(--radius-pill);border:1px solid transparent;font:700 13px/1.2 var(--font-sans);white-space:nowrap}
-.tag--quimio{background:var(--tint-blue);border-color:var(--block-blue);color:var(--ink)}
-.tag--radio{background:var(--tint-peach);border-color:var(--block-peach);color:var(--ink)}
+.tag--quimio{background:var(--brand-blue);color:var(--on-brand-blue)}
+.tag--radio{background:var(--ink-orange);color:#fff}
 .tag--now{background:var(--brand-green);color:var(--block-lime)}
 .tag--done{background:var(--block-lime);color:var(--ink)}
 .tag--plan{background:var(--canvas);border-color:var(--outline-soft);color:var(--ink-soft)}
@@ -1178,7 +1188,7 @@ function Header({ title, action, mascot, mascotClass, hero, children }) {
   return html`<${C.HeaderWave} className=${'hdr' + (hero ? ' hdr--hero' : '')}>
     ${title && html`<div className="hdr__bar"><span><${BackBtn} /></span><h1 className="hdr__title">${title}</h1><span>${action || null}</span></div>`}
     ${children}
-    ${mascot && html`<img className=${'hdr__mascot ' + mascotClass} src=${mascot} alt="" />`}
+    ${mascot && html`<img key=${mascot} className=${'hdr__mascot ' + mascotClass} src=${mascot} alt="" />`}
   </${C.HeaderWave}>`;
 }
 
@@ -1730,6 +1740,7 @@ const CalToggle = ({ open, onToggle }) => html`<button type="button" className="
   aria-label=${open ? 'Fechar calendário do mês' : 'Abrir calendário do mês'} onClick=${onToggle}><${C.Icon} name="calendario" size=${24} /></button>`;
 
 /* ---------- Tela 2: Diário ---------- */
+const ANIM_MASCOTS = { feliz: true, animado: true, calmo: true, cansado: true, sonolento: true, triste: true, irritado: true };
 function Diario() {
   const { state, dispatch, nav } = useStore();
   const [monthOpen, setMonthOpen] = useState(false);
@@ -1742,9 +1753,11 @@ function Diario() {
   const count = entry.chips.length + (entry.mood ? 1 : 0);
   const note = (entry.note || '').trim();
   const whoName = `${dof(p)} ${p.name}`;
+  const anim = ANIM_MASCOTS[entry.mood]; // teste: mascote animado para alguns humores
   const saved = [count && `${count} ${count > 1 ? 'marcações' : 'marcação'}`, note && 'uma anotação'].filter(Boolean).join(' e ');
   return html`<${F}>
-  <${Header} title="Nosso Diário" mascot=${monthOpen ? null : 'icons/mascote_sol.svg'} mascotClass="m-diario"
+  <${Header} title="Nosso Diário" mascot=${monthOpen ? null : anim ? `icons/mascote_${entry.mood}.svg` : 'icons/mascote_sol.svg'}
+    mascotClass=${'m-diario m-swap' + (anim ? ' m-diario--' + entry.mood : '')}
     action=${html`<${CalToggle} open=${monthOpen} onToggle=${() => setMonthOpen(v => !v)} />`}>
     ${monthOpen
       ? html`<${MonthCal} date=${date} onPick=${pickDay} mark=${mark} markLabel="com registro" footNoun="com registro" />`
