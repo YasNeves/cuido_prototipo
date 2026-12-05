@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cuidô protótipo</title>
+<link rel="icon" type="image/png" href="icons/favicon.png" />
+<link rel="apple-touch-icon" href="icons/app-icon.png" />
 <link rel="stylesheet" href="ds/tokens.css">
 <link rel="stylesheet" href="ds/components/bundle.css">
 <style>
@@ -462,6 +464,10 @@ body{margin:0;background:var(--surface-warm);color:var(--ink);font-family:var(--
 /* Painel de revisão (fora do aparelho) */
 .panel{width:300px;flex:none;display:flex;flex-direction:column;gap:var(--space-xl)}
 .panel h1{margin:0;font:900 40px/1.05 var(--font-display);color:var(--ink)}
+.panel__kicker{margin:var(--space-sm) 0 0;font:800 13px/1.4 var(--font-sans);letter-spacing:.06em;text-transform:uppercase;color:var(--brand-blue)}
+.pcredits{padding-top:var(--space-md);border-top:1px solid var(--outline-soft);display:flex;flex-direction:column;gap:6px}
+.pcredits p{margin:0;font:13px/1.5 var(--font-sans);color:var(--ink-soft)}
+.pcredits b{color:var(--ink)}
 .panel__lead{margin:var(--space-sm) 0 0;font:16px/1.5 var(--font-sans);color:var(--ink-soft)}
 .panel h2{margin:0 0 var(--space-sm);font:var(--text-headline-h3);color:var(--ink)}
 .pnav{display:flex;flex-direction:column;gap:6px}
@@ -2852,7 +2858,8 @@ function Panel({ tab }) {
   return html`<aside className="panel" aria-label="Painel de revisão">
     <div>
       <h1>Cuidô</h1>
-      <p className="panel__lead">Protótipo interativo · Widgets inteligentes do celular (lembretes e jornada), numa prévia interativa.</p>
+      <p className="panel__kicker">Uma ferramenta de suporte informativo e emocional para cuidadores em ambiente de tratamento</p>
+      <p className="panel__lead">O diagnóstico e a rotina do tratamento oncológico na infância impõem demandas complexas e constantes aos cuidadores, tornando essencial o suporte informativo, organizacional e emocional durante todas as etapas do cuidado.</p>
     </div>
     <div>
       <h2>Telas</h2>
@@ -2862,16 +2869,12 @@ function Panel({ tab }) {
       <h2>Paciente ativo</h2>
       <div className="pseg">${Object.values(state.patients).map(x => html`<button key=${x.id} type="button" aria-pressed=${state.activeId === x.id} onClick=${() => dispatch({ type: 'setActive', id: x.id })}>${plabel(x)}</button>`)}</div>
     </div>
-    <div>
-      <h2>Nesta etapa</h2>
-      <ul className="pnotes">
-        <li><b>Onde ficam:</b> só na prévia, pelo ícone ao lado de "Acompanhando" na Início. A tela inicial do app segue como antes.</li>
-        <li><b>Lembretes:</b> próxima dose com "Tomar agora", aviso gentil para dose aguardando registro e celebração com atalho SOS quando tudo está em dia.</li>
-        <li><b>Jornada:</b> ciclo atual com trilha de etapas, próximo evento com "Realizado" e "Detalhes", e convite para avançar quando o ciclo termina. Os botões registram de verdade.</li>
-      </ul>
-    </div>
     <div className="pnav"><button type="button" onClick=${() => { nav('inicio'); setPreview(true); }}><${WidgetsIcon} s=${20} />Abrir prévia dos widgets</button></div>
     <p className="psample">Dados fictícios para demonstração.</p>
+    <div className="pcredits">
+      <p>Trabalho desenvolvido no componente curricular <b>Tópicos Avançados em Design de Interfaces Gráficas</b>.</p>
+      <p><b>Equipe:</b> Eduarda Castro, John Lennon, Tainara Nascimento, Vitória Diniz e Yasmin Neves.</p>
+    </div>
   </aside>`;
 }
 
