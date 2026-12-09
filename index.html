@@ -473,23 +473,61 @@ body{margin:0;background:var(--surface-warm);color:var(--ink);font-family:var(--
 
 <style>
 /* Painel de revisão (fora do aparelho) */
-.panel{width:300px;flex:none;display:flex;flex-direction:column;gap:var(--space-xl)}
-.panel h1{margin:0;font:900 40px/1.05 var(--font-display);color:var(--ink)}
-.panel__kicker{margin:var(--space-sm) 0 0;font:800 13px/1.4 var(--font-sans);letter-spacing:.06em;text-transform:uppercase;color:var(--brand-blue)}
-.pcredits{padding-top:var(--space-md);border-top:1px solid var(--outline-soft);display:flex;flex-direction:column;gap:6px}
-.pcredits p{margin:0;font:13px/1.5 var(--font-sans);color:var(--ink-soft)}
-.pcredits b{color:var(--ink)}
-.panel__lead{margin:var(--space-sm) 0 0;font:16px/1.5 var(--font-sans);color:var(--ink-soft)}
-.panel h2{margin:0 0 var(--space-sm);font:var(--text-headline-h3);color:var(--ink)}
-.pnav{display:flex;flex-direction:column;gap:6px}
-.pnav button{display:flex;align-items:center;gap:var(--space-md);min-height:44px;padding:0 var(--space-lg);border:1px solid var(--hairline);border-radius:var(--radius-pill);background:var(--canvas);color:var(--ink);font:600 15px/1.2 var(--font-sans);cursor:pointer;text-align:left}
+.dhero{display:none}
+@media (min-width:901px){
+  body{background:var(--surface-warm)}
+  .dhero{display:block;position:relative;overflow:hidden;height:25vh;min-height:190px;box-sizing:border-box;background:linear-gradient(160deg,#004E91 0%,#0085F7 45%,#67B9FF 100%)}
+  .dhero__in{position:relative;z-index:1;width:min(1180px,100% - 64px);margin:0 auto;height:100%;display:flex;align-items:center;padding-bottom:40px;box-sizing:border-box}
+  .dhero__logo{height:clamp(56px,8vh,84px);width:auto}
+  .dhero__wave{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:70px;fill:var(--surface-warm)}
+  .stage{min-height:0;align-items:flex-start;justify-content:space-between;gap:48px;width:min(1180px,100% - 64px);margin:0 auto;padding:0 0 56px;position:relative;z-index:2;box-sizing:border-box}
+  .stage .device{margin-top:calc(-25vh + 28px)}
+  .panel{display:grid}
+}
+.pintro{grid-column:1/-1;padding:28px 4px 8px}
+.pintro__h{margin:0;font:900 clamp(28px,2.6vw,38px)/1.12 var(--font-display);color:var(--ink);letter-spacing:-.01em;text-wrap:balance}
+.pintro__p{margin:14px 0 0;max-width:560px;font:400 17px/1.6 var(--font-sans);color:var(--ink-soft);text-wrap:pretty}
+.panel{flex:1;min-width:0;max-width:640px;display:grid;grid-template-columns:1fr 1fr;gap:18px;align-content:start}
+.pcard{background:var(--canvas);border:1px solid var(--hairline);border-radius:28px;padding:22px;box-shadow:0 10px 30px rgba(1,87,79,.06);display:flex;flex-direction:column;gap:10px}
+.pcard--wide{grid-column:1/-1}
+.pcard h2{margin:0;font:var(--text-headline-h3);color:var(--ink)}
+.pcard__head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pcard__tag{font:600 12px/1.3 var(--font-sans);color:var(--ink-soft)}
+.pcard__p{margin:0 0 4px;font:14px/1.45 var(--font-sans);color:var(--ink-soft)}
+.pcard--blue{background:var(--brand-blue);border-color:var(--brand-blue);color:#fff}
+.pcard--blue h2,.pcard--blue .pcard__p{color:#fff}
+.pnav{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px}
+.pnav button{display:flex;align-items:center;gap:10px;min-height:64px;padding:10px 12px;border:1px solid var(--hairline);border-radius:20px;background:var(--surface-warm);color:var(--ink);text-align:left;font-family:var(--font-sans);cursor:pointer;transition:transform .15s ease,background .15s ease}
+.pnav button:hover{transform:translateY(-1px)}
+.pnav button:active{transform:scale(.98)}
 .pnav button[aria-current="page"]{background:var(--block-lime);border-color:var(--block-lime)}
-.pseg{display:flex;gap:6px}
-.pseg button{flex:1;min-height:44px;border-radius:var(--radius-pill);border:1px solid var(--hairline);background:var(--canvas);color:var(--ink);font:600 14px/1.2 var(--font-sans);cursor:pointer}
+.pnav__ico{flex:none;width:36px;height:36px;border-radius:14px;display:grid;place-items:center;background:var(--canvas);color:var(--ink)}
+.pnav__txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pnav__txt b{font:700 14px/1.2 var(--font-sans);white-space:nowrap}
+.pnav__txt small{font:12px/1.3 var(--font-sans);color:var(--ink-soft)}
+.pseg{display:flex;gap:6px;margin-top:auto}
+.pseg button{flex:1;min-height:44px;border-radius:var(--radius-pill);border:1px solid var(--hairline);background:var(--surface-warm);color:var(--ink);font:600 14px/1.2 var(--font-sans);cursor:pointer}
 .pseg button[aria-pressed="true"]{background:var(--brand-green);color:var(--block-lime);border-color:var(--brand-green)}
-.pnotes{margin:0;padding-left:18px;font:14px/1.5 var(--font-sans);color:var(--ink-soft);display:flex;flex-direction:column;gap:6px}
-.pnotes b{color:var(--ink)}
+.pwbtn{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;border:0;border-radius:var(--radius-pill);background:#fff;color:var(--brand-blue);font:700 15px/1.2 var(--font-sans);cursor:pointer;transition:transform .15s ease}
+.pwbtn:active{transform:scale(.98)}
+.sfoot{background:var(--brand-green);color:#fff}
+.sfoot__in{width:min(1180px,100% - 64px);margin:0 auto;padding:36px 0;display:flex;align-items:center;gap:40px}
+.sfoot__logo{height:96px;width:auto;flex:none}
+.sfoot__txt{border-left:1px solid rgba(255,255,255,.25);padding-left:40px}
+.sfoot__txt p{margin:0 0 6px;font:14px/1.55 var(--font-sans);color:rgba(255,255,255,.85)}
+.sfoot__txt p:last-child{margin:0}
+.sfoot__txt b{color:#fff}
+.sfoot__txt a{color:#fff;text-decoration:underline;text-decoration-color:rgba(220,238,118,.6);text-underline-offset:3px;transition:color .15s ease}
+.sfoot__txt a:hover{color:var(--block-lime)}
+.sfoot__txt a:focus-visible{outline:2px solid var(--block-lime);outline-offset:2px;border-radius:2px}
+@media (max-width:900px){.sfoot__in{flex-direction:column;align-items:flex-start;gap:20px}.sfoot__txt{border:0;padding:0}}
+@media (max-width:480px){.sfoot{display:none}}
+.pcredits{grid-column:1/-1;display:flex;gap:16px;align-items:flex-start;padding:20px 22px;border-radius:28px;background:var(--brand-green);color:#fff}
+.pcredits__ico{width:56px;flex:none;opacity:.9}
+.pcredits p{margin:0 0 6px;font:13px/1.5 var(--font-sans);color:rgba(255,255,255,.85)}
+.pcredits b{color:#fff}
 .psample{margin:0;font:12px/1.4 var(--font-sans);color:var(--ink-soft)}
+.pcredits .psample{color:var(--block-lime);margin:0}
 @media (max-width:900px){.panel{display:none}}
 </style>
 
@@ -984,8 +1022,8 @@ const DIARY = {
   ],
   child: [
     { title: 'Alimentação', sub: 'Refeições e hidratação', chips: ['Comeu bem', 'Comeu mal', 'Pouca água', 'Bastante água', 'Aceitou líquidos', 'Recusou comida', 'Náusea ao comer', 'Comeu em pequenas porções'] },
-    { title: 'Sinais e sintomas', sub: 'Mudanças percebidas ao longo do dia', chips: ['Febre', 'Enjoo', 'Falta de apetite', 'Dor no corpo', 'Fadiga', 'Alteração intestinal', 'Aftas/mucosite', 'Manchas na pele'] },
-    { title: 'Cuidados diários', sub: 'Pequenos cuidados que fazem diferença', chips: ['Descansou', 'Higiene oral feita', 'Se divertiu', 'Banho/higiene ok', 'Insônia', 'Hidratação reforçada', 'Curativo/cateter verificado'] }
+    { title: 'Sinais e sintomas', sub: 'Mudanças percebidas ao longo do dia', chips: ['Febre', 'Enjoo', 'Insônia', 'Falta de apetite', 'Dor no corpo', 'Fadiga', 'Alteração intestinal', 'Aftas/mucosite', 'Manchas na pele'] },
+    { title: 'Cuidados diários', sub: 'Pequenos cuidados que fazem diferença', chips: ['Descansou', 'Higiene oral feita', 'Se divertiu', 'Banho/higiene ok', 'Hidratação reforçada', 'Curativo/cateter verificado'] }
   ]
 };
 // Ícones das opções do diário do cuidador (arquivos em icons/diario/).
@@ -2899,28 +2937,42 @@ function Lembretes() {
 }
 
 /* ---------- Painel de revisão ---------- */
+const TAB_ICONS = { inicio: 'home', diario: 'diario', jornada: 'jornada', medicamento: 'medicacao', perfil: 'perfil' };
+const TAB_HINTS = { inicio: 'Resumo do dia e lembretes', diario: 'Humor e registros diários', jornada: 'Ciclos e etapas do tratamento', medicamento: 'Doses, horários e cadastro', perfil: 'Pacientes e rede de apoio' };
+// Cabeçalho da página no computador (no celular o app ocupa a tela inteira e isto fica oculto).
+function Hero() {
+  return html`<header className="dhero">
+    <div className="dhero__in"><img src="icons/logo-horizontal.svg" alt="Cuidô — Apoio na Oncologia Pediátrica" className="dhero__logo" /></div>
+    <svg className="dhero__wave" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 64C180 20 360 8 560 40s420 84 620 56c120-17 190-46 260-60V120H0Z" /></svg>
+  </header>`;
+}
+
+function SiteFooter() {
+  return html`<footer className="sfoot">
+    <div className="sfoot__in">
+      <img src="icons/logo-completa.svg" alt="Cuidô — Apoio na Oncologia Pediátrica" className="sfoot__logo" />
+      <div className="sfoot__txt">
+        <p>Trabalho desenvolvido no componente curricular <b>Tópicos Avançados em Design de Interfaces Gráficas</b>.</p>
+        <p><b>Equipe:</b> <a href="https://www.linkedin.com/in/maria-eduarda-castro-silva-20b531286/" target="_blank" rel="noopener noreferrer">Eduarda Castro</a>, <a href="https://www.linkedin.com/in/johnlennonfernandes/" target="_blank" rel="noopener noreferrer">John Lennon</a>, <a href="https://www.linkedin.com/in/tainara-nascimento-304263210/" target="_blank" rel="noopener noreferrer">Tainara Nascimento</a>, <a href="https://www.linkedin.com/in/maria-vit%C3%B3ria-diniz-de-oliveira-8b655229b/" target="_blank" rel="noopener noreferrer">Vitória Diniz</a> e <a href="https://www.linkedin.com/in/yasmin-neves-vale-787303215/" target="_blank" rel="noopener noreferrer">Yasmin Neves</a>.</p>
+      </div>
+    </div>
+  </footer>`;
+}
+
 function Panel({ tab }) {
-  const { state, dispatch, nav, setPreview } = useStore();
+  const { nav } = useStore();
   return html`<aside className="panel" aria-label="Painel de revisão">
-    <div>
-      <h1>Cuidô</h1>
-      <p className="panel__kicker">Uma ferramenta de suporte informativo e emocional para cuidadores em ambiente de tratamento</p>
-      <p className="panel__lead">O diagnóstico e a rotina do tratamento oncológico na infância impõem demandas complexas e constantes aos cuidadores, tornando essencial o suporte informativo, organizacional e emocional durante todas as etapas do cuidado.</p>
+    <div className="pintro">
+      <h1 className="pintro__h">Uma ferramenta de suporte informativo e emocional para cuidadores em ambiente de tratamento</h1>
+      <p className="pintro__p">O diagnóstico e a rotina do tratamento oncológico na infância impõem demandas complexas e constantes aos cuidadores, tornando essencial o suporte informativo, organizacional e emocional durante todas as etapas do cuidado.</p>
     </div>
-    <div>
-      <h2>Telas</h2>
-      <div className="pnav">${TABS.map(([id, label], i) => html`<button key=${id} type="button" aria-current=${tab === id ? 'page' : undefined} onClick=${() => nav(id)}>${i + 1}. ${label}</button>`)}</div>
-    </div>
-    <div>
-      <h2>Paciente ativo</h2>
-      <div className="pseg">${Object.values(state.patients).map(x => html`<button key=${x.id} type="button" aria-pressed=${state.activeId === x.id} onClick=${() => dispatch({ type: 'setActive', id: x.id })}>${plabel(x)}</button>`)}</div>
-    </div>
-    <div className="pnav"><button type="button" onClick=${() => { nav('inicio'); setPreview(true); }}><${WidgetsIcon} s=${20} />Abrir prévia dos widgets</button></div>
-    <p className="psample">Dados fictícios para demonstração.</p>
-    <div className="pcredits">
-      <p>Trabalho desenvolvido no componente curricular <b>Tópicos Avançados em Design de Interfaces Gráficas</b>.</p>
-      <p><b>Equipe:</b> Eduarda Castro, John Lennon, Tainara Nascimento, Vitória Diniz e Yasmin Neves.</p>
-    </div>
+    <section className="pcard pcard--wide">
+      <div className="pcard__head"><h2>Telas do protótipo</h2><span className="pcard__tag">Navegue por aqui ou pelo app</span></div>
+      <div className="pnav">${TABS.map(([id, label], i) => html`<button key=${id} type="button" aria-current=${tab === id ? 'page' : undefined} onClick=${() => nav(id)}>
+        <span className="pnav__ico"><${C.Icon} name=${TAB_ICONS[id]} size=${22} /></span>
+        <span className="pnav__txt"><b>${i + 1}. ${label}</b><small>${TAB_HINTS[id]}</small></span></button>`)}</div>
+      <p className="psample">Dados fictícios para demonstração.</p>
+    </section>
   </aside>`;
 }
 
@@ -2986,6 +3038,7 @@ function App() {
   const Screen = isContent(tab) ? Conteudo : SCREENS[tab];
   const darkBar = ['notas', 'eventos', 'evento', 'med-form', 'paciente-form', 'cuidador-form'].includes(tab) || isContent(tab);
   return html`<${Store.Provider} value=${{ state, dispatch, nav, back, toast, tab, ctx, setCtx, ask: setDlg, sheet, openSheet: setSheet, pulse, setPulse, preview, setPreview }}>
+    <${Hero} />
     <div className="stage">
       <${Panel} tab=${tabOf(tab)} />
       <div className="device">
@@ -3012,6 +3065,7 @@ function App() {
         </div>
       </div>
     </div>
+  <${SiteFooter} />
   </${Store.Provider}>`;
 }
 
