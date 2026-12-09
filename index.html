@@ -22,6 +22,12 @@ body{margin:0;background:var(--surface-warm);color:var(--ink);font-family:var(--
 .boot{font:600 16px/1.4 var(--font-sans);color:var(--ink-soft);padding:40px;text-align:center}
 
 /* Aparelho */
+.splash{position:absolute;inset:0;z-index:60;overflow:hidden;animation:splashIn .28s cubic-bezier(.2,.8,.2,1) both}
+.splash>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.splash.is-leaving{animation:splashOut .32s ease both}
+@keyframes splashIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+@keyframes splashOut{from{opacity:1}to{opacity:0}}
+@media (prefers-reduced-motion:reduce){.splash,.splash.is-leaving{animation-duration:.01s}}
 .device{position:relative;flex:none;width:414px;height:868px;padding:12px;border-radius:60px;background:var(--neutral-ink);box-shadow:0 30px 80px rgba(24,52,49,.22);zoom:var(--fit,1)}
 .screenbox{position:relative;width:390px;height:844px;border-radius:48px;overflow:hidden;overflow:clip;background:var(--canvas);isolation:isolate}
 .sbar{position:absolute;top:0;left:0;right:0;height:47px;z-index:30;display:flex;justify-content:space-between;align-items:center;padding:4px 28px 0 40px;color:var(--on-brand-blue);font:600 16px/1 var(--font-sans);pointer-events:none}
@@ -134,6 +140,10 @@ body{margin:0;background:var(--surface-warm);color:var(--ink);font-family:var(--
 .chips{display:flex;flex-wrap:wrap;gap:var(--space-sm)}
 .chipw{display:contents}
 .cta{display:flex;flex-direction:column;gap:var(--space-sm)}
+.cu-chip--ico{padding-left:6px;flex:1 1 auto;justify-content:center}
+.cu-chip--ico.is-solo{flex:0 0 auto}
+.cu-chip--ico img{width:34px;height:34px;margin:0 -4px 0 -3px;flex:none;pointer-events:none}
+.cta--sec{margin-top:var(--space-md)}
 .cta__hint{margin:0;text-align:center;font:var(--text-caption);color:var(--ink-soft)}
 .prog{display:flex;flex-direction:column;gap:var(--space-xs)}
 .prog__row{display:flex;justify-content:space-between;font:var(--text-caption);color:var(--ink)}
@@ -212,7 +222,8 @@ body{margin:0;background:var(--surface-warm);color:var(--ink);font-family:var(--
 .note__meta{margin:calc(-1 * var(--space-md)) 0 0;text-align:right;font:var(--text-caption-sm);color:var(--ink-soft)}
 
 /* Conteúdos */
-.m-cont{width:150px;right:-20px;top:70px}
+.m-lem{width:118px;height:auto;right:-6px;top:48px}
+.m-cont{width:215px;height:auto;right:-42px;top:24px}
 .sbar--dark{color:var(--ink)}
 .hdr--content.cu-header{min-height:232px}
 .chead{display:flex;align-items:flex-start;gap:var(--space-md);margin-top:var(--space-md)}
@@ -552,7 +563,7 @@ body{margin:0;background:var(--surface-warm);color:var(--ink);font-family:var(--
 .step{scroll-margin-top:16px}
 .sheet__foot>:only-child{grid-column:1/-1}
 .ring{position:relative;display:inline-grid;place-items:center;flex:none}
-.ring svg{position:absolute;inset:0}
+.ring>svg{position:absolute;inset:0}
 .ring__c{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1}
 .pnav button svg{flex:none}
 
@@ -584,7 +595,7 @@ body{margin:0;background:var(--surface-warm);color:var(--ink);font-family:var(--
 .app--gray{background:linear-gradient(#b8bcc2,#8a8f96)}
 .app--cuido{background:var(--brand-blue);cursor:pointer;box-shadow:inset 0 0 0 2px rgba(255,255,255,.3);transition:transform .15s ease}
 .app--cuido:active{transform:scale(.92)}
-.app--cuido img{width:74px;height:74px;object-fit:cover;object-position:30% 20%}
+.app--cuido img{width:100%;height:100%;object-fit:cover}
 .app--cuido:focus-visible{outline:none;box-shadow:var(--focus-ring)}
 .ios__ind{position:absolute;bottom:8px;left:50%;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:#fff;pointer-events:none}
 
@@ -738,10 +749,13 @@ body{margin:0;background:var(--surface-warm);color:var(--ink);font-family:var(--
 <script src="ds/components/bundle.js"></script>
 <script id="app">
 {
-const { useState, useEffect, useRef, useReducer, createContext, useContext } = React;
+const { useState, useEffect, useLayoutEffect, useRef, useReducer, createContext, useContext } = React;
 const html = htm.bind(React.createElement);
 const F = React.Fragment;
 const C = window.Cuido;
+// Botão de ação com o ícone de círculo com "+" (o DS não tem esse ícone).
+const PlusCircle = ({ s = 24 }) => html`<svg className="cu-icon" width=${s} height=${s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.25" /><path d="M12 7.75v8.5M7.75 12h8.5" /></svg>`;
+const AddButton = ({ onClick, children }) => html`<button type="button" className="cu-btn cu-btn--primary" onClick=${onClick}><${PlusCircle} /><span>${children}</span></button>`;
 
 /* ---------- Ilustrações do DS ---------- */
 // Ilustrações do DS como arquivos do projeto (mesmos bytes dos originais do Design System).
@@ -943,17 +957,17 @@ const INITIAL = {
     [`me:${ago(1)}`]: { mood: 'cansado', chips: ['Exaustão física', 'Insônia', 'Pedi ajuda'], note: 'O Lucas acordou várias vezes com enjoo. Dormi pouco e senti o corpo pesado o dia todo. Liguei para minha irmã e ela vem ficar com ele amanhã à tarde.' },
     [`me:${ago(3)}`]: { mood: 'calmo', chips: ['Comi bem', 'Conversei com alguém'], note: 'Dia mais leve. Tomamos café com calma e conversei com a enfermeira sobre o próximo ciclo. Saí da conversa mais tranquila.' },
     [`lucas:${ago(0)}`]: { mood: 'cansado', chips: ['Aceitou líquidos'] },
-    [`lucas:${ago(1)}`]: { mood: 'sonolento', chips: ['Enjoo', 'Comeu em pequenas porções', 'Sono agitado'], note: 'Enjoou depois do almoço. Aceitou picolé de fruta e água de coco em pequenos goles.' },
-    [`lucas:${ago(2)}`]: { mood: 'feliz', chips: ['Comeu bem', 'Sono tranquilo', 'Banho/higiene ok'], note: 'Brincou de massinha a tarde toda e pediu macarrão no jantar.' },
+    [`lucas:${ago(1)}`]: { mood: 'sonolento', chips: ['Enjoo', 'Comeu em pequenas porções', 'Insônia'], note: 'Enjoou depois do almoço. Aceitou picolé de fruta e água de coco em pequenos goles.' },
+    [`lucas:${ago(2)}`]: { mood: 'feliz', chips: ['Comeu bem', 'Se divertiu', 'Descansou', 'Banho/higiene ok'], note: 'Brincou de massinha a tarde toda e pediu macarrão no jantar.' },
     [`me:${ago(8)}`]: { mood: 'triste', chips: ['Choro fácil', 'Conversei com alguém'] },
     [`me:${ago(12)}`]: { mood: 'calmo', chips: ['Descansei um pouco', 'Fiz algo que gosto'] },
-    [`me:${ago(17)}`]: { mood: 'cansado', chips: ['Estresse', 'Comi com pressa'] },
+    [`me:${ago(17)}`]: { mood: 'cansado', chips: ['Estresse', 'Lanches rápidos'] },
     [`me:${ago(24)}`]: { mood: 'animado', chips: ['Tomei um tempo só meu'] },
-    [`lucas:${ago(7)}`]: { mood: 'feliz', chips: ['Comeu bem', 'Sono tranquilo'] },
+    [`lucas:${ago(7)}`]: { mood: 'feliz', chips: ['Comeu bem', 'Descansou'] },
     [`lucas:${ago(10)}`]: { mood: 'cansado', chips: ['Fadiga', 'Falta de apetite'] },
     [`lucas:${ago(15)}`]: { mood: 'animado', chips: ['Aceitou líquidos', 'Higiene oral feita'] },
-    [`lucas:${ago(22)}`]: { mood: 'sonolento', chips: ['Enjoo', 'Sono agitado'] },
-    [`helena:${ago(1)}`]: { mood: 'animado', chips: ['Comeu bem', 'Sono tranquilo'], note: 'Saiu animada da sessão e contou tudo para a avó.' }
+    [`lucas:${ago(22)}`]: { mood: 'sonolento', chips: ['Enjoo', 'Insônia'] },
+    [`helena:${ago(1)}`]: { mood: 'animado', chips: ['Comeu bem', 'Descansou'], note: 'Saiu animada da sessão e contou tudo para a avó.' }
   },
   group: [
     { id: 'ana', name: 'Ana Sousa', relation: 'Mãe', perm: 'edit', contact: 'ana.sousa@email.com', self: true },
@@ -964,15 +978,33 @@ const INITIAL = {
 
 const DIARY = {
   me: [
-    { title: 'Alimentação', sub: 'Refeições e hidratação', chips: ['Comi bem', 'Comi mal', 'Pulei refeição', 'Pouco apetite', 'Bebi pouca água', 'Bebi bastante água', 'Comi com pressa'] },
-    { title: 'Sinais de sobrecarga', sub: 'Como o cuidado está pesando em você', chips: ['Estresse', 'Ansiedade', 'Exaustão física', 'Insônia', 'Choro fácil', 'Falta de concentração', 'Tensão muscular'] },
-    { title: 'Cuidado com quem cuida', sub: 'Pequenos gestos que fazem diferença', chips: ['Cuidei de mim', 'Pedi ajuda', 'Descansei um pouco', 'Conversei com alguém', 'Fiz algo que gosto', 'Tomei um tempo só meu'] }
+    { title: 'Alimentação', sub: 'Refeições e hidratação', chips: ['Comi bem', 'Comi mal', 'Pulei refeição', 'Pouco apetite', 'Pouca água', 'Bastante água', 'Lanches rápidos'] },
+    { title: 'Sinais de sobrecarga', sub: 'Como o cuidado está pesando em você', chips: ['Estresse', 'Ansiedade', 'Exaustão física', 'Insônia', 'Choro fácil', 'Tensão muscular', 'Falta de concentração'] },
+    { title: 'Cuidado com quem cuida', sub: 'Pequenos gestos que fazem diferença', chips: ['Cuidei de mim', 'Fiz algo que gosto', 'Pedi ajuda', 'Descansei um pouco', 'Conversei com alguém', 'Tomei um tempo só meu'] }
   ],
   child: [
-    { title: 'Alimentação', sub: 'Refeições e hidratação', chips: ['Comeu bem', 'Comeu mal', 'Aceitou líquidos', 'Recusou comida', 'Náusea ao comer', 'Comeu em pequenas porções', 'Bebeu pouca água', 'Bebeu bastante água'] },
-    { title: 'Sinais e sintomas', sub: 'Mudanças percebidas ao longo do dia', chips: ['Febre', 'Enjoo', 'Dor no corpo', 'Fadiga', 'Falta de apetite', 'Aftas/mucosite', 'Manchas na pele', 'Alteração intestinal'] },
-    { title: 'Cuidados diários', sub: 'Pequenos cuidados que fazem diferença', chips: ['Sono tranquilo', 'Sono agitado', 'Higiene oral feita', 'Banho/higiene ok', 'Hidratação reforçada', 'Curativo/cateter verificado'] }
+    { title: 'Alimentação', sub: 'Refeições e hidratação', chips: ['Comeu bem', 'Comeu mal', 'Pouca água', 'Bastante água', 'Aceitou líquidos', 'Recusou comida', 'Náusea ao comer', 'Comeu em pequenas porções'] },
+    { title: 'Sinais e sintomas', sub: 'Mudanças percebidas ao longo do dia', chips: ['Febre', 'Enjoo', 'Falta de apetite', 'Dor no corpo', 'Fadiga', 'Alteração intestinal', 'Aftas/mucosite', 'Manchas na pele'] },
+    { title: 'Cuidados diários', sub: 'Pequenos cuidados que fazem diferença', chips: ['Descansou', 'Higiene oral feita', 'Se divertiu', 'Banho/higiene ok', 'Insônia', 'Hidratação reforçada', 'Curativo/cateter verificado'] }
   ]
+};
+// Ícones das opções do diário do cuidador (arquivos em icons/diario/).
+const ME_CHIP_ICONS = {
+  'Comi bem': 'comi-bem', 'Comi mal': 'comi-mal', 'Pulei refeição': 'pulei-refeicao', 'Pouco apetite': 'pouco-apetite',
+  'Pouca água': 'bebi-pouca-agua', 'Bastante água': 'bebi-bastante-agua', 'Lanches rápidos': 'comi-com-pressa',
+  'Estresse': 'estresse', 'Ansiedade': 'ansiedade', 'Exaustão física': 'exaustao-fisica', 'Insônia': 'insonia',
+  'Choro fácil': 'choro-facil', 'Falta de concentração': 'falta-de-concentracao', 'Tensão muscular': 'tensao-muscular',
+  'Cuidei de mim': 'cuidei-de-mim', 'Pedi ajuda': 'pedi-ajuda', 'Descansei um pouco': 'descansei-um-pouco',
+  'Conversei com alguém': 'conversei-com-alguem', 'Fiz algo que gosto': 'fiz-algo-que-gosto', 'Tomei um tempo só meu': 'tomei-um-tempo-so-meu'
+};
+// Ícones das opções do diário da criança (roxos, prefixo c-).
+const CHILD_CHIP_ICONS = {
+  'Comeu bem': 'c-comeu-bem', 'Comeu mal': 'c-comeu-mal', 'Aceitou líquidos': 'c-aceitou-liquidos', 'Recusou comida': 'c-recusou-comida',
+  'Náusea ao comer': 'c-nausea-ao-comer', 'Comeu em pequenas porções': 'c-pequenas-porcoes', 'Pouca água': 'c-bebeu-pouca-agua', 'Bastante água': 'c-bebeu-bastante-agua',
+  'Febre': 'c-febre', 'Enjoo': 'c-enjoo', 'Dor no corpo': 'c-dor-no-corpo', 'Fadiga': 'c-fadiga', 'Falta de apetite': 'c-falta-de-apetite',
+  'Aftas/mucosite': 'c-aftas', 'Manchas na pele': 'c-manchas-pele', 'Alteração intestinal': 'c-intestinal',
+  'Descansou': 'c-descansou', 'Se divertiu': 'c-se-divertiu', 'Insônia': 'c-insonia', 'Higiene oral feita': 'c-higiene-oral', 'Banho/higiene ok': 'c-banho',
+  'Hidratação reforçada': 'c-hidratacao', 'Curativo/cateter verificado': 'c-curativo'
 };
 const entryKey = (s, who, date) => `${who === 'me' ? 'me' : s.activeId}:${date}`;
 const hasEntry = e => !!(e && (e.mood || e.chips.length || (e.note || '').trim()));
@@ -1570,7 +1602,7 @@ function PhonePreview({ leaving, onClose }) {
       <div className="ios__dock">
         <span className="app app--g" aria-hidden="true"><${Svg} s=${30} fill="currentColor"><path d="M6.5 3.5h3l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2 2A17 17 0 0 1 4.5 5.5a2 2 0 0 1 2-2Z" /></${Svg}></span>
         <span className="app app--g" aria-hidden="true"><${Svg} s=${32} fill="currentColor"><path d="M12 4c-4.7 0-8.5 3.1-8.5 7 0 2.2 1.2 4.1 3.1 5.4L6 20l3.6-1.9c.8.2 1.6.3 2.4.3 4.7 0 8.5-3.1 8.5-7S16.7 4 12 4Z" /></${Svg}></span>
-        <button type="button" className="app app--cuido" aria-label="Abrir o Cuidô" onClick=${onClose}><img src=${ART.home} alt="" draggable="false" /></button>
+        <button type="button" className="app app--cuido" aria-label="Abrir o Cuidô" onClick=${onClose}><img src="icons/app-icon.svg" alt="" draggable="false" /></button>
         <span className="app app--gray" aria-hidden="true"><${Svg} s=${30}><rect x="3" y="7" width="18" height="13" rx="3" /><circle cx="12" cy="13.5" r="3.5" /><path d="M8.5 7l1.5-2.5h4L15.5 7" /></${Svg}></span>
       </div>
     </${F}>` : html`<${F}>
@@ -1747,8 +1779,20 @@ const CalToggle = ({ open, onToggle }) => html`<button type="button" className="
 
 /* ---------- Tela 2: Diário ---------- */
 const ANIM_MASCOTS = { feliz: true, animado: true, calmo: true, cansado: true, sonolento: true, triste: true, irritado: true };
+// Opções com ícone esticam para dividir a linha; se uma ficar sozinha na linha, mantém o tamanho natural.
+function fitChipRows() {
+  document.querySelectorAll('.chips').forEach(box => {
+    const items = [...box.querySelectorAll('.cu-chip--ico')];
+    if (!items.length) return;
+    items.forEach(el => el.classList.remove('is-solo'));
+    const rows = new Map();
+    items.forEach(el => { const t = el.offsetTop; rows.set(t, (rows.get(t) || []).concat(el)); });
+    rows.forEach(list => { if (list.length === 1) list[0].classList.add('is-solo'); });
+  });
+}
 function Diario() {
   const { state, dispatch, nav } = useStore();
+  useLayoutEffect(fitChipRows);
   const [monthOpen, setMonthOpen] = useState(false);
   const pickDay = k => { dispatch({ type: 'setDate', date: k }); setMonthOpen(false); };
   const mark = k => hasEntry(state.diary[entryKey(state, state.diaryWho, k)]);
@@ -1787,7 +1831,9 @@ function Diario() {
     </${Section}>
     ${DIARY[who].map(s => html`<${Section} key=${s.title} title=${s.title} subtitle=${s.sub}>
       <div className="chips">${s.chips.map(c => html`<span key=${c} className="chipw" onClick=${() => dispatch({ type: 'chip', key, chip: c })}>
-        <${C.DiaryChip} label=${c} selected=${entry.chips.includes(c)} />
+        ${(child ? CHILD_CHIP_ICONS : ME_CHIP_ICONS)[c]
+          ? html`<button type="button" className=${'cu-chip cu-chip--ico' + (entry.chips.includes(c) ? ' is-selected' : '')} aria-pressed=${entry.chips.includes(c)}><img src=${`icons/diario/${(child ? CHILD_CHIP_ICONS : ME_CHIP_ICONS)[c]}.svg`} alt="" draggable="false" /><span>${c}</span></button>`
+          : html`<${C.DiaryChip} label=${c} selected=${entry.chips.includes(c)} />`}
       </span>`)}</div>
       ${child && s.title === 'Sinais e sintomas' && entry.chips.includes('Febre') && html`<p className="info" role="note">Febre durante o tratamento pede contato com a equipe de saúde. Use o telefone que a equipe indicou para ${p.name}.</p>`}
     </${Section}>`)}
@@ -1849,7 +1895,7 @@ function Conteudos() {
   const feat = CONTENT[0];
   const open = c => nav('conteudo-' + c.id);
   return html`<${F}>
-  <${Header} title="Meu Conteúdo" mascot=${ART.home} mascotClass="m-cont">
+  <${Header} title="Meu Conteúdo" mascot="icons/mascote_conteudos.svg" mascotClass="m-cont">
     <h2 className="hdr__h">Seu espaço de apoio</h2>
     <p className="hdr__lead">Informação e cuidado para acompanhar você no seu tempo.</p>
   </${Header}>
@@ -2350,7 +2396,7 @@ function Medicamento() {
         ${p.meds.map(m => html`<${C.ListRow} key=${m.id} title=${`${m.name} ${m.dose}`} detail=${`· ${medSummary(m)}${ended(m) ? ', encerrado' : ''}`} />`)}
       </${Tap}>` : html`<p className="empty">Nenhum medicamento cadastrado.</p>`}
     </${Section}>
-    <${C.Button} variant="primary" onClick=${() => nav('med-form', { ctx: { medId: null } })}>Adicionar medicamento</${C.Button}>
+    <${AddButton} onClick=${() => nav('med-form', { ctx: { medId: null } })}>Adicionar medicamento</${AddButton}>
   </main></${F}>`;
 }
 
@@ -2807,13 +2853,13 @@ function Perfil() {
       <${Tap} className="stack rows-click" sel=".cu-iconbtn, .cu-row__title" onTap=${rowAct(pats, 'patient', delPatient)}>
         ${pats.map(x => html`<${C.ListRow} key=${x.id} title=${x.name} detail=${`· ${x.age} anos${x.id === p.id ? ', acompanhando' : ''}`} onDelete=${pats.length > 1 ? undefined : false} />`)}
       </${Tap}>
-      <${C.Button} variant="primary" onClick=${() => open('patient', null)}>Adicionar paciente</${C.Button}>
+      <${AddButton} onClick=${() => open('patient', null)}>Adicionar paciente</${AddButton}>
     </${Section}>
     <${Section} title="Rede de apoio" subtitle="Quem pode ver e registrar os cuidados. Toque no nome para ver e editar.">
       <${Tap} className="stack rows-click" sel=".cu-iconbtn, .cu-row__title" onTap=${rowAct(state.group, 'carer', delCarer)}>
         ${state.group.map(g => html`<${C.ListRow} key=${g.id} title=${g.name} detail=${carerDetail(g)} onDelete=${g.self ? false : undefined} />`)}
       </${Tap}>
-      <${C.Button} variant="primary" onClick=${() => open('carer', null)}>Adicionar cuidador</${C.Button}>
+      <${AddButton} onClick=${() => open('carer', null)}>Adicionar cuidador</${AddButton}>
     </${Section}>
   </main></${F}>`;
 }
@@ -2833,7 +2879,7 @@ function Lembretes() {
   };
   const N = p.cycles.length;
   return html`<${F}>
-  <${Header} title="Meus Lembretes" mascot=${ART.home} mascotClass="m-cont">
+  <${Header} title="Meus Lembretes" mascot="icons/mascote_lembretes.svg" mascotClass="m-lem">
     <p className="hdr__date">${DATE_LABEL}</p>
     <h2 className="hdr__h">O dia de hoje</h2>
     <p className="hdr__lead">${pending ? `Você tem ${pending} ${pending === 1 ? 'cuidado previsto' : 'cuidados previstos'}.` : 'Tudo certo por hoje. Hora de descansar.'}</p>
@@ -2842,12 +2888,12 @@ function Lembretes() {
     <${Section} title="Medicamentos" link=${meds.length ? 'concluir todos' : undefined} onLink=${meds.length ? () => doneAll(meds, 'medicamentos') : undefined}>
       ${meds.length ? html`<div className="stack">${meds.map(r => html`<${Reminder} key=${r.key} r=${r} />`)}</div>`
         : html`<p className="empty">Nenhuma dose prevista para hoje.</p>`}
-      <button type="button" className="btn2 btn2--wide" onClick=${() => nav('med-form', { ctx: { medId: null } })}>Adicionar medicamento</button>
+      <div className="cta cta--sec"><${AddButton} onClick=${() => nav('med-form', { ctx: { medId: null } })}>Adicionar medicamento</${AddButton}></div>
     </${Section}>
     <${Section} title="Compromissos" link=${comps.length ? 'concluir todos' : undefined} onLink=${comps.length ? () => doneAll(comps, 'compromissos') : undefined}>
       ${comps.length ? html`<div className="stack">${comps.map(r => html`<${Reminder} key=${r.key} r=${r} />`)}</div>`
         : html`<p className="empty">Nenhum compromisso para hoje.</p>`}
-      <button type="button" className="btn2 btn2--wide" onClick=${() => (N ? nav('evento', { ctx: { cycle: Math.min(p.treatment.current, N), eventId: null } }) : nav('jornada'))}>Adicionar evento</button>
+      <div className="cta cta--sec"><${C.Button} variant="primary" icon="calendario-adicionar" onClick=${() => (N ? nav('evento', { ctx: { cycle: Math.min(p.treatment.current, N), eventId: null } }) : nav('jornada'))}>Adicionar evento</${C.Button}></div>
     </${Section}>
   </main></${F}>`;
 }
@@ -2904,6 +2950,12 @@ function App() {
   const [sheet, setSheet] = useState(null);
   const [preview, setPreview] = useState(false);
   const [pvShown, pvLeaving] = useExit(preview, 260);
+  // Tela de abertura: ao carregar a página e ao voltar da prévia dos widgets, como se o app abrisse.
+  const [splash, setSplash] = useState(1);
+  const wasPreview = useRef(false);
+  useEffect(() => { if (wasPreview.current && !preview) setSplash(s => s + 1); wasPreview.current = preview; }, [preview]);
+  const [splashShown, splashLeaving] = useExit(splash > 0 ? splash : null, 320);
+  useEffect(() => { if (!splash) return; const t = setTimeout(() => setSplash(0), 1800); return () => clearTimeout(t); }, [splash]);
   useEffect(() => { const f = () => setTab(readHash()); window.addEventListener('hashchange', f); return () => window.removeEventListener('hashchange', f); }, []);
   // Toast: aparece no topo, fica 2,5 s e sai suavemente.
   useEffect(() => {
@@ -2943,6 +2995,7 @@ function App() {
           <div className="toasts" role="status" aria-live="polite">${msg && html`<div className=${'toast' + (msg.leaving ? ' is-leaving' : '')} key=${msg.k}><span className="toast__icon" aria-hidden="true"><${C.Icon} name="check" size=${18} /></span><span>${msg.m}</span></div>`}</div>
           ${pvShown && html`<${PhonePreview} leaving=${pvLeaving} onClose=${() => setPreview(false)} />`}
           <${SheetHost} />
+          ${splashShown && html`<div className=${'splash' + (splashLeaving ? ' is-leaving' : '')} key=${'sp' + splashShown} aria-label="Abrindo o Cuidô" role="img"><img src=${"icons/splash.svg?v=" + splashShown} alt="" draggable="false" /><${StatusBar} /></div>`}
           ${dlgShown && html`<div className=${'scrim' + (dlgLeaving ? ' is-leaving' : '')} onClick=${e => { if (e.target === e.currentTarget) setDlg(null); }} onKeyDown=${e => { if (e.key === 'Escape') setDlg(null); }}>
             <div className="dlg" role="alertdialog" aria-modal="true" aria-labelledby="dlg-t" aria-describedby="dlg-b">
               <h2 id="dlg-t" className="dlg__t">${dlgShown.title}</h2>
